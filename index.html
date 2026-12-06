@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inteligência Artificial Aplicada à Arquitetura</title>
+<meta name="description" content="Inteligência Artificial Aplicada à Arquitetura — exercícios do Grupo 8.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --carbon:#1C2321; --fern:#60712F; --wisteria:#8FA6CB; --apricot:#F7E3AF; --copper:#C05746;
+  --cream:#FFFDF7; --paper:#F6F0E4; --line:rgba(28,35,33,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--carbon);color:var(--apricot);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--copper);color:var(--cream)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--copper);z-index:9999}
+#cursor{position:fixed;width:12px;height:12px;border-radius:50%;background:var(--copper);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .25s,height .25s}
+#cursor.big{width:56px;height:56px;opacity:.85}
+@media(pointer:coarse){#cursor{display:none}}
+#loader{position:fixed;inset:0;background:var(--carbon);z-index:10000;display:flex;flex-direction:column;justify-content:space-between;padding:28px 32px;transition:transform .9s cubic-bezier(.76,0,.24,1)}
+#loader.done{transform:translateY(-100%)}
+#loader .top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.7}
+#loader .mid{text-align:center}
+#loader .mid h1{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(44px,9vw,124px);line-height:.95}
+#loader .count{font-family:'Space Grotesk';font-size:clamp(36px,5vw,64px);text-align:right}
+#loader .bar{height:1px;background:rgba(247,227,175,.2);position:relative}
+#loader .bar i{position:absolute;left:0;top:0;height:100%;background:var(--apricot);width:0%}
+nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;mix-blend-mode:difference;color:#fff}
+nav .links{display:flex;gap:20px;opacity:0;pointer-events:none;transition:opacity .35s}
+nav #menuBtn{opacity:0;pointer-events:none;transition:opacity .35s}
+nav.ex01-visible .links,nav.ex01-visible #menuBtn{opacity:1;pointer-events:auto}
+nav .links a{opacity:.65}nav .links a:hover{opacity:1}
+#menuBtn{border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 18px;background:transparent;color:#fff;cursor:pointer;font-size:11px;letter-spacing:.2em}
+#overlay{position:fixed;inset:0;background:var(--apricot);color:var(--carbon);z-index:950;transform:translateY(-100%);transition:transform .7s cubic-bezier(.76,0,.24,1);display:flex;flex-direction:column;justify-content:center;padding:60px 6vw}
+#overlay.open{transform:translateY(0)}
+#overlay a.big{font-family:'Fraunces',serif;font-size:clamp(28px,5vw,60px);line-height:1.05;border-bottom:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;align-items:center}
+#overlay a.big small{font-family:'Inter';font-size:12px;letter-spacing:.15em}
+#overlayClose{position:absolute;top:22px;right:28px;border:1px solid var(--carbon);border-radius:999px;padding:8px 18px;background:transparent;cursor:pointer}
+#dots{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:800;display:flex;flex-direction:column;gap:10px;opacity:0;pointer-events:none;transition:opacity .35s}
+#dots.ex01-visible{opacity:1;pointer-events:auto}
+#dots a{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.25}
+#dots a.active{opacity:1;background:var(--copper);transform:scale(1.4)}
+section{position:relative;padding:96px 6vw}
+.label{font-size:11px;letter-spacing:.25em;text-transform:uppercase;opacity:.7;margin-bottom:18px}
+h2.display{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(34px,5.5vw,80px);line-height:1;letter-spacing:-.02em;margin-bottom:16px}
+.sub{max-width:760px;font-size:14.5px;line-height:1.7;opacity:.85}
+.reveal{overflow:hidden}.reveal span{display:block;transform:translateY(110%)}
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0;overflow:hidden;background:var(--carbon)}
+#heroBg{position:absolute;inset:0;overflow:hidden}
+#heroBg img{width:100%;height:120%;object-fit:cover;opacity:.5}
+#heroBg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,35,33,.4),rgba(28,35,33,.15) 45%,rgba(28,35,33,.9))}
+#heroInner{position:relative;z-index:2;padding:110px 6vw 36px}
+.hero-top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px;opacity:.85;flex-wrap:wrap;gap:8px}
+.hero-title{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(52px,11vw,170px);line-height:.88;text-transform:uppercase;letter-spacing:-.03em}
+.hero-title .outline{color:transparent;-webkit-text-stroke:1.5px var(--apricot)}
+.hero-title .grupo8{color:var(--wisteria);-webkit-text-stroke:0;font-style:italic;text-transform:none;letter-spacing:-.02em}
+.hero-names{margin-top:14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.85;line-height:1.8}
+.hero-names span{white-space:nowrap}
+.hero-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px;border-top:1px solid rgba(247,227,175,.25);padding-top:16px;font-size:12.5px;line-height:1.6}
+.hero-meta b{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+.marquee{background:var(--copper);color:var(--cream);overflow:hidden;white-space:nowrap;padding:12px 0;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+.marquee .track{display:inline-block;animation:mq 24s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+#conceito{background:var(--apricot);color:var(--carbon)}
+#conceito .frase{font-family:'Fraunces',serif;font-size:clamp(24px,3.8vw,52px);line-height:1.1;max-width:1000px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.stat{background:var(--apricot);padding:22px}
+.stat .num{font-family:'Space Grotesk';font-size:clamp(26px,3vw,44px);font-weight:700}
+.stat .cap{font-size:12px;margin-top:8px;line-height:1.55;opacity:.75}
+#index{background:var(--cream);color:var(--carbon)}
+.work-row{display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:16px;padding:22px 0;border-top:1px solid var(--line);cursor:pointer;transition:.3s}
+.work-row:last-child{border-bottom:1px solid var(--line)}
+.work-row:hover{background:var(--carbon);color:var(--apricot);padding-left:14px;padding-right:14px}
+.work-row h3{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(20px,3vw,40px)}
+.work-row .tag{font-size:11px;letter-spacing:.15em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:7px 14px;white-space:nowrap}
+#p1{background:var(--paper);color:var(--carbon)}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:40px}
+.table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.55;margin-top:16px;background:#fff;border:1px solid var(--line)}
+.table th{background:var(--carbon);color:var(--apricot);text-align:left;padding:11px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.table td{padding:11px;border-top:1px solid var(--line);vertical-align:top}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.card h4{font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px}
+.card p{font-size:13.5px;line-height:1.65}
+.card .src{margin-top:10px;font-size:11px;opacity:.6;line-height:1.5}
+.card .imp{margin-top:10px;font-size:12.5px;background:var(--paper);border-left:3px solid var(--copper);padding:10px 12px;border-radius:0 12px 12px 0}
+#p2{background:var(--carbon);color:var(--apricot)}
+.sticky-wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:36px;align-items:start;margin-top:28px}
+.sticky-imgs{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px}
+.sticky-imgs figure{border-radius:16px;overflow:hidden;border:1px solid rgba(247,227,175,.2)}
+.sticky-imgs img{width:100%}
+.sticky-imgs figcaption{font-size:11px;padding:10px 14px;opacity:.7;background:rgba(0,0,0,.35)}
+.cards9{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.cards9 .card{background:#222B29;border-color:rgba(247,227,175,.15);color:var(--apricot)}
+.cards9 .card .imp{background:rgba(247,227,175,.08);color:var(--apricot)}
+/* paleta interativa */
+#paletaTrigger{cursor:pointer}
+#paletaTrigger:hover{border-color:var(--copper)}
+#paletaTrigger .abrir{display:inline-block;margin-top:12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--copper);color:var(--apricot);border-radius:999px;padding:8px 16px}
+#paletaModal{position:fixed;inset:0;z-index:960;background:rgba(28,35,33,.72);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s;overflow-y:auto;padding:5vh 4vw}
+#paletaModal.open{opacity:1;pointer-events:auto}
+.paleta-box{max-width:880px;margin:0 auto;background:#222B29;color:var(--apricot);border:1px solid rgba(247,227,175,.2);border-radius:22px;overflow:hidden}
+.paleta-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 24px;border-bottom:1px solid rgba(247,227,175,.15)}
+.paleta-head h3{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(22px,3vw,32px)}
+.paleta-head p{font-size:12px;opacity:.65;margin-top:4px}
+#paletaClose{background:transparent;color:var(--apricot);border:1px solid rgba(247,227,175,.4);border-radius:999px;padding:8px 18px;cursor:pointer;font-size:11px;letter-spacing:.15em;white-space:nowrap}
+.cor{border-bottom:1px solid rgba(247,227,175,.12)}
+.cor:last-child{border-bottom:none}
+.cor-head{width:100%;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:transparent;border:none;color:var(--apricot);cursor:pointer;padding:16px 24px;text-align:left;font-family:'Inter',sans-serif}
+.cor-head .mostra{width:64px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25)}
+.cor-head b{display:block;font-size:14px}
+.cor-head small{font-size:11.5px;opacity:.65;font-family:'Space Grotesk'}
+.cor-head .mais{font-size:20px;opacity:.6;transition:transform .3s}
+.cor.open .cor-head .mais{transform:rotate(45deg)}
+.cor-body{display:none;padding:0 24px 22px}
+.cor.open .cor-body{display:block}
+.cor-body figure{border-radius:14px;overflow:hidden;border:1px solid rgba(247,227,175,.15)}
+.cor-body img{width:100%;height:auto}
+.cor-body figcaption{font-size:12px;line-height:1.65;padding:12px 2px 0;opacity:.9}
+.cor-body figcaption a{text-decoration:underline;text-underline-offset:3px}
+.cor-body figcaption a:hover{color:var(--copper)}
+#hwrap{background:var(--fern);color:#fff;overflow:hidden;padding:90px 0}
+#htrack{display:flex;gap:16px;padding:0 6vw;width:max-content}
+.hcard{width:min(400px,80vw);background:var(--cream);color:var(--carbon);border-radius:20px;overflow:hidden;flex-shrink:0}
+.hcard .ph{height:200px;overflow:hidden}.hcard .ph img{width:100%;height:100%;object-fit:cover}
+.hcard .tx{padding:22px}.hcard .tx h4{font-family:'Fraunces',serif;font-size:24px;margin:8px 0}
+.hcard .tx p{font-size:13.5px;line-height:1.6}
+#p3{background:var(--wisteria);color:var(--carbon)}
+.clima-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:24px}
+.meter{background:rgba(255,255,255,.75);border-radius:16px;padding:20px;border:1px solid rgba(0,0,0,.08)}
+.meter h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.meter p{font-size:13px;line-height:1.6}
+.bar{height:10px;background:rgba(28,35,33,.12);border-radius:999px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--carbon);border-radius:999px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.rule{background:var(--carbon);color:var(--apricot);border-radius:16px;padding:22px}
+.rule p{font-size:13.5px;line-height:1.65;margin-top:8px}
+#p4{background:var(--cream);color:var(--carbon)}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+#p5{background:var(--paper);color:var(--carbon)}
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.q{background:#FFFDF7;border:1.5px solid #E6D9BE;border-radius:20px;padding:24px;position:relative;overflow:hidden}
+.q::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px}
+.q.f::before{background:var(--fern)}.q.w::before{background:var(--copper)}.q.o::before{background:var(--wisteria)}.q.t::before{background:var(--carbon)}
+.q h3{letter-spacing:.2em;font-size:13px;margin-bottom:14px}
+.q li{list-style:none;font-size:13.5px;line-height:1.6;margin-bottom:10px;padding-left:20px;position:relative}
+.q li::before{content:'';position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--copper)}
+#p6{background:var(--carbon);color:var(--apricot)}
+#p6 .card{background:#222B29;border-color:rgba(247,227,175,.15);color:var(--apricot)}
+#p6 .card .imp{background:rgba(247,227,175,.08);color:var(--apricot)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.acc{border-top:1px solid var(--line);margin-top:24px}
+.acc details{border-bottom:1px solid var(--line);padding:14px 0}
+.acc summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between}
+.acc summary::-webkit-details-marker{display:none}
+.acc details p{font-size:13.5px;line-height:1.65;margin-top:8px;opacity:.85}
+.badge{font-size:10px;letter-spacing:.18em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:5px 12px;display:inline-block;margin-bottom:10px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.kpi div{background:var(--carbon);color:var(--apricot);border-radius:12px;padding:12px 16px;font-size:12px}
+.kpi div b{display:block;font-size:17px;font-family:'Space Grotesk'}
+.src-note{font-size:11px;opacity:.6;margin-top:12px;line-height:1.6}
+#fim{background:var(--apricot);color:var(--carbon);padding:100px 6vw 32px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+@media(max-width:900px){.grid2,.sticky-wrap,.clima-grid,.rules,.vs{grid-template-columns:1fr}.vgrid,.swot-grid,.cards9{grid-template-columns:1fr}.hero-meta,.stats{grid-template-columns:1fr 1fr}nav .links,#dots{display:none}.sticky-imgs{position:static}}
+/* landing minimal + 2 tabs ex01/ex02 */
+#landing{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--carbon);color:var(--apricot);padding:120px 6vw 60px}
+#landing .landing-title{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(22px,3.4vw,42px);line-height:1.15;letter-spacing:0;max-width:700px}
+#landing .landing-title em{color:var(--wisteria);text-transform:none;font-style:italic}
+#landing .landing-names{margin-top:18px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;line-height:2}
+.tabs{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap;justify-content:center}
+.tab-btn{font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;border:1px solid rgba(247,227,175,.4);background:transparent;color:var(--apricot);border-radius:999px;padding:14px 42px;cursor:pointer;transition:.3s}
+.tab-btn:hover{border-color:var(--copper);transform:translateY(-2px)}
+.tab-btn.active{background:var(--apricot);color:var(--carbon);border-color:var(--apricot)}
+#tab-ex02 .tbd{min-height:60vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--cream);color:var(--carbon);padding:96px 6vw;border-top:1px solid var(--line)}
+#tab-ex02 .tbd h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(34px,5vw,72px)}
+#tab-ex02 .tbd p{margin-top:12px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+/* EX02 — desenho, prompts e imagem */
+#tab-ex02{background:var(--cream);color:var(--carbon)}
+#tab-ex02 .ex02-intro{padding-bottom:44px;border-top:1px solid var(--line)}
+#tab-ex02 h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(38px,6vw,84px);line-height:1.04;max-width:950px;margin-bottom:24px}
+#tab-ex02 h3{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(28px,3vw,44px);margin:10px 0 22px}
+#tab-ex02 .ex02-stage{border-top:1px solid var(--line);padding-top:52px;padding-bottom:60px}
+#tab-ex02 .ex02-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
+#tab-ex02 figure{margin:0}#tab-ex02 figure img{width:100%;height:auto;border:1px solid var(--line)}
+#tab-ex02 figcaption{font-size:12px;line-height:1.7;opacity:.65;margin-top:14px}
+#tab-ex02 .ex02-prompts{display:grid;gap:12px}
+#tab-ex02 details{border:1px solid var(--line);padding:18px 20px;background:var(--paper)}
+#tab-ex02 summary{font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:.1em;cursor:pointer;line-height:1.5}
+#tab-ex02 details p{font-size:14px;line-height:1.8;margin-top:14px;white-space:pre-line}
+#tab-ex02 .ex02-result{background:var(--carbon);color:var(--apricot)}
+#tab-ex02 .ex02-result figure{max-width:1200px;margin:auto}
+#tab-ex02 .ex02-note{font-size:14px;line-height:1.8;max-width:740px;margin-bottom:24px}
+@media(max-width:800px){#tab-ex02 .ex02-grid{grid-template-columns:1fr;gap:28px}}
+
+
+/* EX03 — enquadramento técnico e legal */
+#tab-ex03{background:var(--cream);color:var(--carbon)}
+#tab-ex03[hidden]{display:none}
+#tab-ex03 .legal-intro{background:var(--paper);padding-bottom:52px}
+#tab-ex03 h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(36px,5.3vw,78px);line-height:1.08;max-width:1150px;margin-bottom:26px}
+#tab-ex03 h2 em{color:var(--fern)}
+.legal-links{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0}
+.legal-links a{border:1px solid var(--line);border-radius:999px;padding:12px 18px;font-size:13px;background:var(--cream)}
+.legal-links a:hover{background:var(--carbon);color:var(--apricot)}
+.legal-links span{font-family:'Space Grotesk',sans-serif;margin-right:8px;opacity:.6}
+.legal-note{font-size:12px;line-height:1.8;max-width:940px;opacity:.7}
+#tab-ex03 .legal-section{padding-top:62px;padding-bottom:62px;border-top:1px solid var(--line);scroll-margin-top:60px}
+#tab-ex03 .legal-section:nth-of-type(odd){background:var(--paper)}
+#tab-ex03 h3{font-family:'Fraunces',serif;font-size:clamp(32px,4vw,54px);font-weight:300;margin-bottom:10px}
+.legal-subtitle{font-size:14px;opacity:.7;margin-bottom:26px}
+.legal-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.legal-scroll:focus-visible{outline:3px solid var(--copper);outline-offset:4px}
+.legal-table{width:100%;min-width:1180px;border-collapse:collapse;font-size:12px;line-height:1.75}
+.legal-table caption{text-align:left;padding:14px 18px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--paper)}
+.legal-table thead th{background:var(--carbon);color:var(--apricot);font-size:10px;letter-spacing:.09em;text-transform:uppercase;text-align:left;padding:17px 15px}
+.legal-table td,.legal-table tbody th{padding:20px 15px;border-top:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;text-align:left}
+.legal-table tbody th{width:15%;font-weight:600;background:var(--paper)}
+.legal-table td:nth-child(2){width:18%}.legal-table td:nth-child(3){width:21%}.legal-table td:nth-child(4){width:18%;font-style:italic}.legal-table td:nth-child(5){width:22%}.legal-table td:last-child{white-space:nowrap}
+.legal-table mark{background:var(--apricot);color:var(--carbon);padding:2px 4px;border-radius:3px;font-size:10px;font-weight:700}
+.legal-ref{font-size:10px;color:var(--copper);text-decoration:underline;scroll-margin-top:80px}
+.legal-sources{margin-top:18px;border-bottom:1px solid var(--line);padding:16px 0;font-size:12px;line-height:1.8}
+.legal-sources summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.legal-sources p{margin-bottom:10px;max-width:1000px}.legal-refs{columns:3;column-gap:40px;padding-left:22px;margin-top:18px}.legal-refs li{overflow-wrap:anywhere;scroll-margin-top:80px}
+@media(max-width:700px){#tab-ex03 section{padding-left:5vw;padding-right:5vw}.legal-refs{columns:1}.legal-links a{padding:10px 13px}.legal-table{font-size:12px}}
+
+
+#tab-ex03 .legal-summary tbody th{width:12%}
+#tab-ex03 .legal-summary td:nth-child(2){width:29%}
+#tab-ex03 .legal-summary td:nth-child(3){width:25%}
+#tab-ex03 .legal-summary td:nth-child(4){width:22%;font-style:normal}
+#tab-ex03 .legal-summary td:last-child{width:12%;white-space:normal}
+
+#tab-archicad[hidden]{display:none}
+#tab-archicad{background:var(--cream);color:var(--carbon)}
+#tab-archicad section{padding-block:clamp(42px,6vw,80px);border-bottom:1px solid var(--line)}
+#tab-archicad .archicad-intro,#tab-archicad section:nth-child(even){background:var(--paper)}
+#tab-archicad h3{font-family:'Fraunces',serif;font-size:clamp(28px,4vw,48px);font-weight:300;margin-bottom:12px}
+#tab-archicad .archicad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+#tab-archicad .archicad-grid,#tab-archicad .archicad-reference{margin-top:24px}
+#tab-archicad .archicad-reference{max-width:760px}
+#tab-archicad figure{margin:0}
+#tab-archicad figure a{display:block}
+#tab-archicad figure a:focus-visible{outline:2px solid var(--fern);outline-offset:3px}
+#tab-archicad img{display:block;width:100%;height:auto;background:white;border:1px solid var(--line)}
+#tab-archicad figcaption{font-size:13px;line-height:1.55;margin-top:8px}
+@media(max-width:700px){#tab-archicad .archicad-grid{grid-template-columns:1fr}}
+
+#tab-mobiliario[hidden]{display:none}
+#tab-mobiliario{background:var(--cream);color:var(--carbon)}
+#tab-mobiliario section{padding-block:clamp(42px,6vw,80px)}
+#tab-mobiliario .mobiliario-intro{background:var(--paper);border-bottom:1px solid var(--line)}
+#tab-mobiliario h3{font-family:'Fraunces',serif;font-size:clamp(26px,3.8vw,46px);font-weight:300;margin-bottom:12px}
+#tab-mobiliario .mobiliario-referencia{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:start;gap:clamp(24px,6vw,80px);margin-top:30px}
+#tab-mobiliario figure{margin:0}
+#tab-mobiliario img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+#tab-mobiliario figcaption{font-size:13px;margin-top:8px}
+#tab-mobiliario figcaption a{text-decoration:underline}
+#tab-mobiliario blockquote{margin:0;padding:16px 20px;border-left:2px solid var(--fern);font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+#tab-mobiliario iframe{display:block;width:100%;height:900px;margin-top:24px;border:1px solid var(--line);background:#f3f3f0}
+@media(max-width:700px){#tab-mobiliario .mobiliario-referencia{grid-template-columns:1fr}#tab-mobiliario figure{max-width:320px}#tab-mobiliario iframe{height:950px}}
+
+/* Capa e ritmo de secções dos exercícios, a partir da ex01 */
+#loader .mid h1{font-size:clamp(30px,8vw,112px);max-width:16ch;margin:auto;text-wrap:balance}
+.exercise-cover{display:flex;align-items:flex-end;isolation:isolate;overflow:hidden;min-height:clamp(320px,64svh,700px);background:var(--carbon);color:var(--apricot)}
+.exercise-cover-image,.exercise-cover::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.exercise-cover-image{object-fit:cover}
+.exercise-cover::after{content:'';background:linear-gradient(180deg,rgba(28,35,33,.52),rgba(28,35,33,.9))}
+.exercise-cover-content{width:100%;padding-bottom:18px;border-bottom:1px solid rgba(247,227,175,.35)}
+.exercise-cover .hero-title{font-size:clamp(32px,8vw,126px);line-height:.95}
+.exercise-cover .outline{display:block}
+:is(#tab-ex02,#tab-ex03) .exercise-cover .hero-title{font-size:clamp(32px,8vw,126px);line-height:.95;margin-bottom:0}
+:is(#tab-archicad,#tab-mobiliario) .exercise-cover{padding-block:clamp(48px,8vw,96px);background:var(--carbon)}
+#tab-mobiliario .exercise-cover-image{object-position:center 42%}
+#tab-archicad section:nth-child(even):not(.exercise-cover){background:var(--paper)}
+:is(#tab-mobiliario,#tab-archicad) .exercise-cover + section{padding-top:clamp(38px,6vw,72px)}
+@media(max-width:600px){
+  #hero .hero-title .outline,.exercise-cover .outline{-webkit-text-stroke:1px var(--apricot)}
+  .exercise-cover-content{padding-bottom:14px}
+}
+
+:is(#tab-ex02,#tab-ex03,#tab-mobiliario,#tab-archicad) > .ai-disclosure{
+  background:var(--apricot);color:var(--carbon);padding:clamp(48px,8vw,100px) 6vw;
+  border-top:1px solid var(--line);
+}
+.ai-disclosure .card{max-width:860px;margin-inline:auto}
+.ai-disclosure .card h4{
+  font-family:'Inter',sans-serif;font-size:12px;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;margin-bottom:10px;
+}
+.exercise-cover-image{transform:translateY(var(--cover-offset,0px)) scale(1.12)}
+@media(prefers-reduced-motion:reduce){.exercise-cover-image{transform:none}}
+
+.back-to-top{display:flex;justify-content:center;margin-top:32px}
+.back-to-top a{display:inline-flex;align-items:center;gap:12px;padding:12px 20px;border:1px solid currentColor;border-radius:999px;font:500 13px 'Space Grotesk',sans-serif;transition:background-color .2s,color .2s}
+.back-to-top a:hover,.back-to-top a:focus-visible{background:var(--carbon);color:var(--apricot)}
+.back-to-top a:focus-visible{outline:2px solid var(--carbon);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.back-to-top a{transition:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="cursor"></div>
+
+<div id="loader">
+  <div class="top"><span>Grupo 8 — Análise de sítio</span><span>2026</span></div>
+  <div class="mid"><h1>Inteligência Artificial Aplicada à Arquitetura</h1><p style="letter-spacing:.25em;font-size:11px;margin-top:10px;opacity:.7">GRUPO 8 — SESIMBRA E SETÚBAL</p></div>
+  <div><div class="count"><span id="loadNum">0</span>%</div><div class="bar"><i id="loadBar"></i></div></div>
+</div>
+
+<nav>
+  <div class="links">
+    <a href="#p1">P1</a><a href="#p2">P2</a><a href="#p3">P3</a><a href="#p4">P4</a><a href="#p5">P5</a><a href="#p6">P6</a>
+  </div>
+  <button id="menuBtn">ÍNDICE +</button>
+</nav>
+
+<div id="overlay">
+  <button id="overlayClose">FECHAR ×</button>
+  <p class="label">Índice</p>
+  <a class="big" href="#p1">P1 — Enquadramento <small>NUTS · socioeconomia</small></a>
+  <a class="big" href="#p2">P2 — Leitura do lugar <small>imagem base e registo próprio</small></a>
+  <a class="big" href="#p3">P3 — Caracterização climática <small>EPW · IPMA · Csb</small></a>
+  <a class="big" href="#p4">P4 — Cultura arquitetónica <small>território</small></a>
+  <a class="big" href="#p5">P5 — SWOT <small>matriz</small></a>
+  <a class="big" href="#p6">P6 — Proposta <small>volumetria · programa</small></a>
+</div>
+
+<div id="dots">
+  <a href="#hero"></a><a href="#conceito"></a><a href="#p1"></a><a href="#p2"></a><a href="#p3"></a><a href="#p4"></a><a href="#p5"></a><a href="#p6"></a>
+</div>
+
+<section id="landing" tabindex="-1">
+  <h1 class="landing-title">Inteligência Artificial Aplicada à Arquitetura</h1>
+  <div class="landing-names">Isabella Misiec · 20221001 &nbsp;—&nbsp; Nuno Heleno · 20181310 &nbsp;—&nbsp; Giovanna Meneghel · 20221006</div>
+  <div class="tabs" role="tablist" aria-label="Exercícios">
+    <button class="tab-btn active" data-tab="ex01" role="tab" aria-selected="true">ex01</button>
+    <button class="tab-btn" data-tab="ex02" role="tab" aria-selected="false">ex02</button>
+    <button class="tab-btn" data-tab="ex03" role="tab" aria-selected="false" aria-controls="tab-ex03">ex03</button>
+    <button id="mobiliario-tab" class="tab-btn" data-tab="mobiliario" role="tab" aria-selected="false" aria-controls="tab-mobiliario">Mobiliário 3D</button>
+    <button id="archicad-tab" class="tab-btn" data-tab="archicad" role="tab" aria-selected="false" aria-controls="tab-archicad">Archicad</button>
+  </div>
+</section>
+
+<div id="tab-ex01">
+<section id="hero">
+  <div id="heroBg"><img src="imagens/vista_obliqua.jpg" alt="Vista oblíqua do sítio — Lagoa de Albufeira"></div>
+  <div id="heroInner">
+    <div class="hero-top"><span>Grupo 8 — NUTS III Península de Setúbal</span><span>38.5133° N, 9.1604° W — 27 m</span></div>
+    <h2 class="hero-title"><span class="reveal"><span>Península</span></span> <span class="reveal"><span class="outline">de Setúbal</span></span><span class="reveal"><span class="grupo8">— grupo 8</span></span></h2>
+    <div class="hero-names"><span>Isabella Misiec · 20221001</span> &nbsp;—&nbsp; <span>Nuno Heleno · 20181310</span> &nbsp;—&nbsp; <span>Giovanna Meneghel · 20221006</span></div>
+    <div class="hero-meta">
+      <div><b>Sítio</b>38°30'48.0"N, 9°09'37.6"W<br>Sesimbra, freg. Castelo — margem N da Lagoa de Albufeira. Altitude 27 m (Google Earth, 20/09/2026).</div>
+      <div><b>Municípios em estudo</b>Sesimbra e Setúbal.<br>Sesimbra: 3 freguesias. Setúbal: 5 freguesias.</div>
+      <div><b>NUTS</b>NUTS I Continente. NUTS II / III Península de Setúbal PT172 (desde 01/01/2024). 9 municípios, 37 freguesias.</div>
+      <div><b>Base documental</b>MD de análise P0–P6. Imagens: maps_1km, maps_500m, ortofoto. Clima: EPW Lisboa-Geof + IPMA 1991–2020.</div>
+    </div>
+  </div>
+</section>
+<div class="marquee"><div class="track">&nbsp; SESIMBRA · SETÚBAL · LAGOA DE ALBUFEIRA · 38.5133° N, 9.1604° W · 27 M · NUTS III PT172 · CSB · NORTADA N-NW ·&nbsp; SESIMBRA · SETÚBAL · LAGOA DE ALBUFEIRA · 38.5133° N, 9.1604° W · 27 M · NUTS III PT172 · CSB · NORTADA N-NW ·</div></div>
+
+<section id="conceito">
+  <p class="label">Conceito — síntese P1</p>
+  <p class="frase">Charneira atlântica Arrábida–Espichel: conter a expansão, ancorar o valor metropolitano na paisagem protegida.</p>
+  <div class="stats">
+    <div class="stat"><div class="num"><span class="countUp" data-to="848507">0</span></div><div class="cap">hab. NUTS III, 2024 (INE 0012918). Área 1 625,25 km² (INE 0011866).</div></div>
+    <div class="stat"><div class="num">+<span class="countUp" data-to="5.8" data-dec="1">0</span>%</div><div class="cap">Sesimbra 2011–2021; 56 576 hab. em 2024 (INE 0012918).</div></div>
+    <div class="stat"><div class="num"><span class="countUp" data-to="136.5" data-dec="1">0</span></div><div class="cap">Envelhecimento Sesimbra 2021 (INE Censos). Portugal 182,1.</div></div>
+    <div class="stat"><div class="num"><span class="countUp" data-to="110.6" data-dec="1">0</span></div><div class="cap">dias/ano TX≥25 °C (IPMA 1991–2020).</div></div>
+  </div>
+</section>
+
+<section id="index">
+  <p class="label">Índice</p>
+  <h2 class="display">P1 a P6</h2>
+  <p class="sub">Conteúdo da análise de sítio. Estrutura geral, a completar à medida do desenvolvimento do projeto.</p>
+  <div style="margin-top:20px">
+    <div class="work-row" data-goto="#p1"><span>01</span><h3>P1 — Enquadramento e socioeconomia</h3><span class="tag">NUTS · INE</span></div>
+    <div class="work-row" data-goto="#p2"><span>02</span><h3>P2 — Leitura do lugar: imagem base e registo próprio</h3><span class="tag">Sítio</span></div>
+    <div class="work-row" data-goto="#p3"><span>03</span><h3>P3 — Caracterização climática</h3><span class="tag">EPW · IPMA</span></div>
+    <div class="work-row" data-goto="#p4"><span>04</span><h3>P4 — Cultura arquitetónica do território</h3><span class="tag">Vernáculo · obras</span></div>
+    <div class="work-row" data-goto="#p5"><span>05</span><h3>P5 — SWOT</h3><span class="tag">Matriz</span></div>
+    <div class="work-row" data-goto="#p6"><span>06</span><h3>P6 — Volumetria e programa</h3><span class="tag">Proposta</span></div>
+  </div>
+</section>
+
+<section id="p1">
+  <p class="label">P1 — Enquadramento NUTS e caracterização socioeconómica</p>
+  <h2 class="display">Enquadramento</h2>
+  <div class="grid2">
+    <div>
+      <p class="sub">NUTS I: Continente. NUTS II: Península de Setúbal PT172 (Regulamento Delegado UE 2023/674, desde 01/01/2024). NUTS III coincidente. 9 municípios: Alcochete, Almada, Barreiro, Moita, Montijo, Palmela, Seixal, Sesimbra, Setúbal. Função regional: sul metropolitano de Lisboa — porto, logística/indústria, turismo-natureza, expansão residencial.</p>
+      <div class="kpi"><div><b>1 625,25 km²</b>NUTS III — INE 0011866</div><div><b>848 507 hab.</b>NUTS III 2024 — INE 0012918</div><div><b>15 320 M€</b>PIB 2024 — 18 205 €/cap</div></div>
+      <table class="table">
+        <tr><th>Indicador</th><th>Sesimbra</th><th>Setúbal</th></tr>
+        <tr><td>Área</td><td>195,47 km² (CAOP/DGT)</td><td>230,33 km² (CM Setúbal)</td></tr>
+        <tr><td>Pop. 2021 (Censos)</td><td>52 394 hab.</td><td>123 496 hab.</td></tr>
+        <tr><td>Pop. 2024 (INE 0012918)</td><td>56 576 hab.</td><td>124 339 hab.</td></tr>
+        <tr><td>Variação 2011–2021</td><td>+5,8% (49 500 → 52 384)</td><td>+1,9% (121 185 → 123 496)</td></tr>
+        <tr><td>Envelhecimento 2021</td><td>136,5</td><td>162,7 (PT 182,1)</td></tr>
+        <tr><td>Densidade</td><td>~268 hab/km²</td><td>536,2 hab/km²</td></tr>
+        <tr><td>Escolaridade</td><td>Secundário 85,8% (2022/23)</td><td>Analfabetismo 2,6% (2021)</td></tr>
+        <tr><td>Poder compra 2023 (PT=100)</td><td>&lt;100</td><td>&gt;100 (G. Lisboa 127,6)</td></tr>
+      </table>
+      <p class="src-note">Fontes: INE 0011866, 0012918, Censos 2021, EPCC 2025 (0014580); Pordata 390, 458, 207, 222/835 (fonte primária INE). Coordenadas: 38,5133°N e 9,1604°W verificadas por conversão DMS→decimal; altitude 27 m plausível, erro típico ±2–5 m.</p>
+    </div>
+    <div>
+      <div class="card"><h4>Síntese P1 (5 pontos)</h4><p>1. NUTS II = NUTS III desde 2024.<br>2. Sesimbra cresce mais (+5,8%) que Setúbal (+1,9%).<br>3. Envelhecimento contido: 136,5 vs 162,7 vs 182,1 PT.<br>4. Setúbal denso (536,2); Sesimbra difuso (~268).<br>5. Poder de compra fraturado: Sesimbra &lt;100, Setúbal &gt;100.</p></div>
+      <!-- Reservado: acrescentar quadros INE/Pordata detalhados -->
+    </div>
+  </div>
+</section>
+
+<section id="p2">
+  <p class="label">P2 — Leitura do lugar: imagem base e registo próprio</p>
+  <h2 class="display">Leitura do lugar</h2>
+  <p class="sub">Margem N da Lagoa de Albufeira (Aiana de Baixo / Casa do Infantado). N377 a E, Atlântico a W (~400–600 m). Ortofoto oblíqua 22/04/2024. Sem fotografias próprias do sítio.</p>
+  <div class="sticky-wrap">
+    <div class="sticky-imgs">
+      <figure><img src="imagens/vista_obliqua.jpg" alt="Ortofoto"><figcaption>ortofoto.png — Google Earth, 22/04/2024</figcaption></figure>
+      <figure><img src="imagens/maps_500m.jpg" alt="Mapa 500 m"><figcaption>maps_500m.png — Google Maps, 20/09/2026</figcaption></figure>
+      <figure><img src="imagens/maps_1km.jpg" alt="Mapa 1 km"><figcaption>maps_1km.png — Google Maps, 20/09/2026</figcaption></figure>
+    </div>
+    <div>
+      <p class="sub"><b>Figura-fundo (P2):</b> tapete de pinhal contínuo perfurado por clareiras de moradias em grelha N-S; fundo de floresta-duna-lagoa-mar. A 1 km: lagoa a N, oceano a W, N377 a E.</p>
+      <div class="cards9">
+        <div class="card" id="paletaTrigger" role="button" tabindex="0" title="Abrir paleta cromática interativa"><h4>1 · Paleta cromática</h4><p>Verde-pinheiro, ocre-areia, terracota, branco, azul-negro.</p><div class="imp">Materiais mate; telha e cal como regra.</div><span class="abrir">Abrir paleta interativa +</span></div>
+        <div class="card"><h4>2 · Solos</h4><p>Areias pliocénicas, dunas, arriba fóssil, aluviões. Infiltração alta, erodíveis, freático alto.</p><div class="imp">Fundação leve; evitar subsolos e impermeabilização.</div></div>
+        <div class="card"><h4>3 · Vegetação e fauna</h4><p>Pinhal bravo, zimbral, dunas, caniçal. ZEC 4318 ha + ZPE + Ramsar. Espécies: Armeria rouyana, cágado, boga-portuguesa, aves da Lagoa Pequena.</p><div class="imp">Buffer 50–100 m; inventário de campo em falta.</div></div>
+        <div class="card"><h4>4 · Risco sísmico</h4><p>Intensidade máx. X Mercalli. Referência 6,1 Richter / VII MM.</p><div class="imp">Dimensionar EC8; solo provável D/E.</div></div>
+        <div class="card"><h4>5 · Risco de cheia</h4><p>Sem risco elevado direto (PULA); cota 27 m. Condicionantes REN e galgamento costeiro.</p><div class="imp">Soleira +0,5–1,0 m; SuDS.</div></div>
+        <div class="card"><h4>6 · Incêndio</h4><p>Interface urbano-florestal. Sesimbra: 658 ha alto + 2706 ha muito alto. Regime APPS.</p><div class="imp">Faixas 50/100 m; 2 acessos.</div></div>
+        <div class="card"><h4>7 · Poluição e ruído</h4><p>Fontes difusas: N377/N378, sazonalidade, fossas antigas. Sem indústria pesada visível.</p><div class="imp">A medir: dB, água, solo.</div></div>
+        <div class="card"><h4>8 · Serviços</h4><p>Espaço Interpretativo, Natura Park, praias. Sem escola/saúde a 500 m; Aiana 2–4 km, Sesimbra 8–12 km.</p><div class="imp">Prever mínimo diário + transporte.</div></div>
+        <div class="card" style="grid-column:1/-1"><h4>9 · Edificado</h4><p>Moradias isoladas 1–2 pisos, paredes brancas, telha cerâmica, muros baixos, loteamentos 1970–90.</p><p class="src">Não verificável sem vistoria: idade, sistema construtivo, patologia.</p></div>
+      </div>
+      <!-- Reservado: levantamento de campo, fotos próprias, sondagens -->
+    </div>
+  </div>
+</section>
+
+<div id="paletaModal" aria-hidden="true">
+  <div class="paleta-box">
+    <div class="paleta-head">
+      <div><h3>Paleta cromática — P2</h3><p>5 cores do lugar. Selecionar uma cor para ver a imagem de referência.</p></div>
+      <button id="paletaClose">FECHAR ×</button>
+    </div>
+    <div class="cor">
+      <button class="cor-head"><span class="mostra" style="background:#60712F"></span><span><b>Vegetação — verde-pinheiro</b><small>60712F · Fern</small></span><span class="mais">+</span></button>
+      <div class="cor-body"><figure><img loading="lazy" src="imagens/wikimedia_01.jpg" alt="Caniçal e pinheiros na margem da Lagoa de Albufeira"><figcaption>Caniçal e pinheiros na margem da Lagoa de Albufeira, Sesimbra. Fotografia: Maria JA Pinheiro, 2019, CC BY-SA 4.0. <a href="https://commons.wikimedia.org/wiki/File:Juncos%20e%20pinheiros.jpg" target="_blank" rel="noopener">Ver fonte no Wikimedia Commons ↗</a></figcaption></figure></div>
+    </div>
+    <div class="cor">
+      <button class="cor-head"><span class="mostra" style="background:#8FA6CB"></span><span><b>Água — azul-negro</b><small>8FA6CB · Wisteria Blue</small></span><span class="mais">+</span></button>
+      <div class="cor-body"><figure><img loading="lazy" src="imagens/wikimedia_02.jpg" alt="Barcos de pesca na Lagoa de Albufeira"><figcaption>Barcos de pesca na Lagoa de Albufeira, Sesimbra. Fotografia: Alvesgaspar, 2015, CC BY-SA 4.0 (imagem de qualidade). <a href="https://commons.wikimedia.org/wiki/File:Lagoa%20Albufeira%20March%202015-1.jpg" target="_blank" rel="noopener">Ver fonte no Wikimedia Commons ↗</a></figcaption></figure></div>
+    </div>
+    <div class="cor">
+      <button class="cor-head"><span class="mostra" style="background:#F7E3AF"></span><span><b>Areia / cal — ocre-areia, branco</b><small>F7E3AF · Light Apricot</small></span><span class="mais">+</span></button>
+      <div class="cor-body"><figure><img loading="lazy" src="imagens/wikimedia_03.jpg" alt="Vila, praia e Fortaleza de Santiago em Sesimbra"><figcaption>Vila, praia e Fortaleza de Santiago, Sesimbra: areal, casas caiadas e pedra. Fotografia: Paulo Juntas, 2007, CC BY-SA 2.5. <a href="https://commons.wikimedia.org/wiki/File:Vista%20de%20Sesimbra%20-%20vila%20-%20praia%20-%20fortaleza.JPG" target="_blank" rel="noopener">Ver fonte no Wikimedia Commons ↗</a></figcaption></figure></div>
+    </div>
+    <div class="cor">
+      <button class="cor-head"><span class="mostra" style="background:#C05746"></span><span><b>Telha — terracota</b><small>C05746 · Rosy Copper</small></span><span class="mais">+</span></button>
+      <div class="cor-body"><figure><img loading="lazy" src="imagens/wikimedia_04.jpg" alt="Vista geral de Sesimbra com telhados de telha"><figcaption>Vista geral de Sesimbra: casario com telhados de telha cerâmica. Fotografia: Sacavem (Filipe Rocha), 2006, domínio público. <a href="https://commons.wikimedia.org/wiki/File:Sesimbra%20vista%20geral.JPG" target="_blank" rel="noopener">Ver fonte no Wikimedia Commons ↗</a></figcaption></figure></div>
+    </div>
+    <div class="cor">
+      <button class="cor-head"><span class="mostra" style="background:#1C2321"></span><span><b>Base — sombra, pedra</b><small>1C2321 · Carbon Black</small></span><span class="mais">+</span></button>
+      <div class="cor-body"><figure><img loading="lazy" src="imagens/wikimedia_05.jpg" alt="Castelo de Sesimbra, vista exterior"><figcaption>Castelo de Sesimbra, vista exterior: pedra e sombra (Monumento Nacional, 1910). Fotografia: Sacavem (Filipe Rocha), 2006, domínio público. <a href="https://commons.wikimedia.org/wiki/File:Castelo%20de%20Sesimbra%20-%20vista%20exterior.JPG" target="_blank" rel="noopener">Ver fonte no Wikimedia Commons ↗</a></figcaption></figure></div>
+    </div>
+  </div>
+</div>
+
+<div id="hwrap">
+  <p class="label" style="padding:0 6vw;color:#fff">Pistas de projeto P2</p>
+  <div id="htrack">
+    <div class="hcard"><div class="ph"><img src="imagens/maps_500m.jpg" alt=""></div><div class="tx"><span class="badge">Pista 1</span><h4>Ecótono habitado</h4><p>Faixa de bosque-comum junto à lagoa (corta-fogo/cheia): passadiço, charco, observatório. Construir a S.</p></div></div>
+    <div class="hcard"><div class="ph"><img src="imagens/vista_obliqua.jpg" alt=""></div><div class="tx"><span class="badge">Pista 2</span><h4>Casa-pátio duna</h4><p>Tipologia térrea em L em torno do pinhal existente; fundação leve; cisterna e fossa ecológica.</p></div></div>
+    <div class="hcard"><div class="ph"><img src="imagens/maps_1km.jpg" alt=""></div><div class="tx"><span class="badge">Pista 3</span><h4>Rua-parque N-S</h4><p>Acalmia de via, SuDS, iluminação âmbar, ligação praia–lagoa–N377 a pé/bici.</p></div></div>
+  </div>
+</div>
+
+<section id="p3">
+  <p class="label">P3 — Caracterização climática (EPW × IPMA × Csb)</p>
+  <h2 class="display">Caracterização climática</h2>
+  <p class="sub">Estação Lisboa-Geofísico 535 (77 m), a ~22,9 km, Δalt +50 m. Normal IPMA 1991–2020 + EPW TMY 1990–2023 + Köppen-Geiger Csb (verão seco temperado; inverno húmido suave).</p>
+  <div class="clima-grid">
+    <div class="meter"><h4>Semanas mais quentes</h4><p>Pico início–meados agosto. Ago TT 23,8 / TX 28,8 / TN 18,8. Extremo 43,3 °C (04/08/2018).</p><div class="bar"><i data-w="88"></i></div></div>
+    <div class="meter"><h4>Vento de verão</h4><p>N 42,6% + NW 31,6% (Jun–Set), média 4,1 m/s. Atravessamento N↔S.</p><div class="bar"><i data-w="74"></i></div></div>
+    <div class="meter"><h4>Precipitação</h4><p>Ano IPMA 793,5 mm (Nov–Jan concentrado); TMY 364 mm — não usar EPW para água. Jul 2,6 mm; Ago 5,4 mm.</p><div class="bar"><i data-w="57"></i></div></div>
+    <div class="meter"><h4>Noites frias</h4><p>TN Jan 8,6 °C; TN&lt;0: 0 dias/ano. Sem geada. Amplitude dia-noite 10–12 K.</p><div class="bar"><i data-w="22"></i></div></div>
+    <div class="meter"><h4>Sombreamento</h4><p>Necessário Mai–Set; crítico 29 Jun–15 Set. 110,6 dias TX≥25/ano; 33,2 dias TX≥30.</p><div class="bar"><i data-w="95"></i></div></div>
+    <div class="meter"><h4>Correção para o sítio</h4><p>Lagoa-pinhal-mar: tardes −1–2 K, noites húmidas + nevoeiro. Não aplicar ilha de calor de Lisboa.</p><div class="bar"><i data-w="40"></i></div></div>
+  </div>
+  <div class="rules">
+    <div class="rule"><span class="badge">R1 — Barra fina N-S</span><p>Profundidade ≤7 m; massa a E; vidro a S com pala e a N para brisa; W ≤10% com brise; beiral 80 cm; telha ventilada clara.</p></div>
+    <div class="rule"><span class="badge">R2 — Pátio a N-NW</span><p>Planta em L; quartos a E, estar a S, serviços a W; cisterna sob pátio; sem subsolo.</p></div>
+  </div>
+  <p class="src-note">Divergências: mês mais chuvoso Mar (TMY) vs Nov (Normal); médias ±0,3–1,1 K. Não verificável: vento/humidade à escala do lote, brisa horária, sombra dos pinheiros.</p>
+  <!-- Reservado: mini-estação local, modelo de sombra, ensaio de infiltração -->
+</section>
+
+<section id="p4">
+  <p class="label">P4 — Cultura arquitetónica do território</p>
+  <h2 class="display">Cultura arquitetónica</h2>
+  <div class="vgrid">
+    <div class="card"><span class="badge">Regra 1</span><p><b>Caiar + telha + vãos pequenos.</b> Ex.: casario da Santiago, Sesimbra.</p><p class="src">arrabidaparquemarinho.ualg.pt · patrimonios.pt</p></div>
+    <div class="card"><span class="badge">Regra 2</span><p><b>Construção dunar leve (estorno/tabuado).</b> Ex.: Fonte da Telha, Castelo.</p><p class="src">Fonte secundária; a confirmar em Oliveira &amp; Galhano.</p></div>
+    <div class="card"><span class="badge">Regra 3</span><p><b>Quinta-pátio com tanque e pérgola.</b> Ex.: Quinta da Bacalhôa, Azeitão (MN).</p><p class="src">e-cultura.pt · DGPC 70212</p></div>
+  </div>
+  <div class="vgrid" style="grid-template-columns:1fr 1fr">
+    <div class="card" style="background:var(--carbon);color:var(--apricot)"><span class="badge">Obra 1</span><p><b>Convento de Jesus, Setúbal — Carrilho da Graça — reabertura 2024.</b> Reabilitação 2012–2024. Prémio Ruy d’Athouguia 2026.</p><p class="src">noticias.mun-setubal.pt</p></div>
+    <div class="card" style="background:var(--carbon);color:var(--apricot)"><span class="badge">Obra 2</span><p><b>Casa em Sesimbra — ARX Portugal — ano n/c.</b> Mantém figura planimétrica; piso enterrado; cobertura-terreno.</p><p class="src">arx.pt/projecto/casa-em-sesimbra</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="badge">Tendência</span><p><b>Reuso mínimo + museografia do mar.</b> Ex.: Museu Marítimo de Sesimbra (nomeado EMYA 2021) e Convento de Jesus 2024.</p></div>
+  <!-- Reservado: verificações DGPC, PDM, Ordem dos Arquitectos -->
+</section>
+
+<section id="p5">
+  <p class="label">P5 — SWOT</p>
+  <h2 class="display">SWOT</h2>
+  <p class="sub">Matriz 2×4. Dois pontos por quadrante; dois pontos decorrem de indicadores P1 (valor e ano entre parênteses).</p>
+  <div class="swot-grid">
+    <div class="q f"><h3>FORÇAS</h3><ul><li>Procura jovem — envelhec. Sesimbra 136,5 (2021) vs Portugal 182,1 (2021)</li><li>Ecótono lagoa-pinhal + branco/telha + Nortada 4,1 m/s</li></ul></div>
+    <div class="q w"><h3>FRAQUEZAS</h3><ul><li>Baixo valor — Sesimbra IpC &lt;100 (2023) vs Setúbal &gt;100, G.Lisboa 127,6 (2023)</li><li>Risco lote — Alto/M.Alto + sismo X + areia/freático sem geotecnia</li></ul></div>
+    <div class="q o"><h3>OPORTUNIDADES</h3><ul><li>Crescimento — +5,8% 2011–21 (52.384 em 2021), 56.576 (2024)</li><li>ZEC/ZPE + reuso (Carrilho 2024, EMYA 2021) + fundos</li></ul></div>
+    <div class="q t"><h3>AMEAÇAS</h3><ul><li>Pressão — Setúbal 536,2 hab/km² (2021) + 110,6d ≥25°/ano</li><li>APPS/REN + chuva 793,5mm (1991–2020) vs TMY 364mm</li></ul></div>
+  </div>
+  <figure><img src="imagens/SWOT_P5_16x9.svg" alt="Prancha de análise SWOT" style="width:100%;height:auto"><figcaption>Análise SWOT</figcaption></figure>
+</section>
+
+<section id="p6">
+  <p class="label">P6 — Volumetria e programa preliminar</p>
+  <h2 class="display">Volumetria e programa</h2>
+  <div class="vs">
+    <div class="card"><span class="badge">VA — Barra fina N-S, 1–2 pisos</span><p><b>+</b> Atravessa a Nortada; pala S resolve o pico de calor.<br><b>−</b> Frente W longa; faixa corta-fogo maior.</p></div>
+    <div class="card"><span class="badge">VB — Pátio em L</span><p><b>+</b> Pátio sombreado e ventilado a N-NW; preserva pinheiro.<br><b>−</b> Risco de retenção de calor/humidade; gestão de fogo.</p></div>
+  </div>
+  <table class="table" style="background:#fff;color:#1C2321;margin-top:16px">
+    <tr><th>Espaço (hipótese ~350 m²)</th><th>m²</th><th>un.</th><th>Nota</th></tr>
+    <tr><td>Fogo T2 pátio</td><td>65</td><td>3 = 195</td><td>E massa, S pala, N brisa</td></tr>
+    <tr><td>Estúdio investigador</td><td>35</td><td>1 = 35</td><td>W tampão</td></tr>
+    <tr><td>Sala comum + copa</td><td>60</td><td>1 = 60</td><td>S pérgola, tanque</td></tr>
+    <tr><td>Receção / loja / saúde</td><td>25</td><td>1 = 25</td><td>mínimo diário</td></tr>
+    <tr><td>Apoio / ETAR / cisterna</td><td>35</td><td>—</td><td>sem subsolo</td></tr>
+    <tr><td>Exterior: pátio / bosque / observatório</td><td colspan="2">300–500</td><td>buffer lagoa</td></tr>
+    <tr><td>Estacionamento 4 + bikes + água DFCI</td><td>—</td><td>4</td><td>2 acessos</td></tr>
+  </table>
+  <div class="acc">
+    <details open><summary>Incertezas <span>+</span></summary><p>Limite do lote e índice PDM/REN/APPS/ZEC; Vs30; água e saneamento; sombra/vento reais; procura e preço; gestão sazonal e fogo.</p></details>
+    <details><summary>A verificar no local <span>+</span></summary><p>1. Pinheiros, muros, cotas, fossas, acessos e faixa de gestão.<br>2. Freático, marcas de cheia, solo, brisa tarde vs manhã.<br>3. Uso da rua, ruído N377, serviços em Aiana/Alfarim.</p></details>
+  </div>
+  <!-- Reservado: desenvolvimentos seguintes do projeto -->
+</section>
+
+<section id="fim">
+  <p class="label">Grupo 8 — Documento de trabalho</p>
+  <h2 class="display">Análise de sítio</h2>
+  <p class="sub">Análise de sítio P1–P6. Sesimbra e Setúbal. 38.5133° N, 9.1604° W, 27 m. Grupo 8: Isabella Misiec (20221001) · Nuno Heleno (20181310) · Giovanna Meneghel (20221006). Documento a atualizar à medida do projeto.</p>
+  <div class="card" style="margin-top:24px;text-align:left;max-width:860px;margin-left:auto;margin-right:auto">
+    <h4>Declaração de autoria e de utilização de IA</h4>
+    <p>O grupo 8 declara ter utilizado o Muse Spark 1.3 Free nos prompts P0–P6, em setembro de 2026. Foram anexadas quatro imagens, ficheiro EPW Lisboa-Geof e ficha IPMA Lisboa / Instituto Geofísico 1991–2020. Foram verificados o sítio e as coordenadas, os dados climáticos do IPMA, a classificação Köppen-Geiger e os dados INE/Pordata. Foram rejeitados ou assinalados como não verificáveis os dados para os quais não foi possível confirmar uma fonte adequada. Tempo estimado de aceleração face ao procedimento manual: 2 h. Os signatários assumem integralmente a autoria.</p>
+    <p class="src">Isabella Misiec (20221001) · Nuno Heleno (20181310) · Giovanna Meneghel (20221006) — setembro de 2026.</p>
+  </div>
+  <footer><span>Fontes: INE · Pordata · IPMA · EPW Lisboa-Geof · ICNF · PDM/PULA</span><span>Imagens: maps_1km · maps_500m · ortofoto · SWOT_P5_16x9.svg</span><span>Versão v1.0.0 — 2026-09-21</span></footer>
+  <div class="back-to-top"><a href="#landing">Voltar ao topo <span aria-hidden="true">↑</span></a></div>
+</section>
+</div><!-- /#tab-ex01 -->
+
+<div id="tab-ex02" hidden>
+<section class="exercise-cover">
+  <img class="exercise-cover-image" src="imagens/ex02_patio_resultado_final.png" alt="" loading="lazy">
+  <div class="exercise-cover-content">
+    <p class="label">Grupo 8 — EX02</p>
+    <h2 class="hero-title">Da ideia <span class="outline">à imagem</span></h2>
+  </div>
+</section>
+
+<section class="ex02-intro"><p class="label">Grupo 8 — EX02 · Estudo 01 · Desenho + prompts + resultado</p><h2>Do desenho à imagem.</h2><p class="sub">Um exercício de transformação de um desenho à mão numa imagem fotorrealista através de prompts. O processo define o edifício, o contexto, os materiais e a luz, preservando a perspetiva e os elementos do desenho original.</p></section>
+<section class="ex02-stage"><p class="label">01 — Ponto de partida</p><h3>O desenho à mão</h3><figure><img src="imagens/ex02_patio_desenho.png" alt="Desenho à mão de um pátio escolar com dois pisos, pilar e galerias." loading="lazy" width="1448" height="1086"><figcaption>Desenho original utilizado como referência para a geração da imagem.</figcaption></figure></section>
+<section class="ex02-stage"><p class="label">02 — Instruções de geração</p><h3>Construir a imagem com palavras</h3><p class="ex02-note">Prompts originais em inglês, organizados pelas seis dimensões do exercício.</p><div class="ex02-prompts"><details open><summary>BUILDING</summary><p>Programme, volume, fixed elements and viewpoint. 
+This is a school. We are looking to a patio of this school This building has two floors. on 
+the right side there is a big window where you can see inside tables, a pilar, people. The 
+outside on the second floor is open but with a roof.The rail is on the edge of the second 
+floor. The ground floor is patio with a interior garden that leeds to a big hallway.</p></details><details open><summary>CONTEXT</summary><p>Site, city, vegetation, uses and human presence. 
+So this school is in Marroco. there are students around, mostly high school. its a sunny 
+day.</p></details><details open><summary>MATERIAL</summary><p>Matter, texture, ageing and level of detail. 
+The ceiling is metal polish, the frame of the windows are silver metal. The pillars are in 
+dark red. The walls are white tiles. The rail is also metal.</p></details><details open><summary>LIGHT</summary><p>Time, orientation, atmosphere, intensity and contrast. 
+This is going to be a daylight scene like in the end of the afternoon.</p></details><details open><summary>STYLE</summary><p>Make this image photo realistic. Corona rendered style.</p></details><details open><summary>PRESERVE</summary><p>What must be preserved and unchanged 
+Let&#x27;s preserve the overall dimensions, perspective And Elements fidelity</p></details></div></section>
+<section class="ex02-stage"><p class="label">03 — Primeira geração e ajustes</p><h3>Rever e afinar</h3><div class="ex02-grid"><figure><img src="imagens/ex02_patio_primeiro_resultado.png" alt="Primeira imagem gerada do pátio escolar, com jardim à esquerda e pilar vermelho." loading="lazy" width="1448" height="1086"><figcaption>Primeira imagem gerada a partir do desenho e dos prompts.</figcaption></figure><div><p class="ex02-note">A revisão pede o alinhamento dos pisos, um pilar circular vermelho e uma parede completa nas zonas indicadas no prompt.</p><details open><summary>PROMPT DE CORREÇÃO — ORIGINAL</summary><p>On the red circle the floors are in the same leve. inside the green circle fix the pilar to 
+also circular and red. inside the yellow circle its a full wall\</p></details></div></div></section>
+<section class="ex02-stage ex02-result"><p class="label">04 — Resultado final</p><h3>Do traço ao espaço</h3><figure><img src="imagens/ex02_patio_resultado_final.png" alt="Resultado final fotorrealista de um pátio escolar com pilar circular vermelho, paredes claras e luz de fim de tarde." loading="lazy" width="1448" height="1086"><figcaption>Resultado após o pedido de correções. Imagem gerada com IA a partir do desenho e dos prompts apresentados.</figcaption></figure></section>
+<section class="ex02-intro"><p class="label">Grupo 8 — EX02 · Estudo 02 · Modelo 3D + prompts + resultado</p><h2>Do modelo à imagem.</h2><p class="sub">A partir de um modelo 3D desenvolvido no SketchUp, este exercício explora a transformação de uma vista de um estádio de futebol numa imagem fotorrealista. Os prompts definem o contexto, os materiais, a presença humana e a iluminação, seguindo-se ajustes e a exploração de um novo enquadramento.</p></section>
+<section class="ex02-stage"><p class="label">01 — Ponto de partida · SketchUp</p><h3>O modelo 3D</h3><figure><img src="imagens/ex02_estadio_sketchup.png" alt="Vista do modelo 3D de um estádio de futebol no SketchUp." loading="lazy"><figcaption>Modelo 3D utilizado como referência: estádio para o Oriental de Lisboa, em Chelas.</figcaption></figure></section><section class="ex02-stage"><p class="label">02 — Instruções de geração</p><h3>Dar contexto ao modelo</h3><p class="ex02-note">Prompts originais em inglês, organizados pelas seis dimensões do exercício.</p><div class="ex02-prompts"><details open><summary>BUILDING</summary><p>Program, volume, fixed elements and point of view. 
+It is a football stadium for the Oriental de Lisboa club (in Chelas). The view is from a 
+camera and looking towards a corner (as you can see) there are two stands, between 
+them is the main access area with some support bars.</p></details><details open><summary>CONTEXT</summary><p>Site, city, vegetation, uses and human presence. 
+Insert the pitch and all visible equipment (goalposts) and some players on the field as 
+well as some fans in the stands.</p></details><details open><summary>MATERIAL</summary><p>The stands are a mixture of yellow and red(s), the club&#x27;s colors… 
+The canopy above the stands is white and the arches are red (dark – the club&#x27;s color 
+(maroon)). The exterior &#x27;shell&#x27; of the stadium is this color inside (and beige on the 
+outside, but it may not be visible from this angle).</p></details><details open><summary>LIGHT</summary><p>Time, orientation, atmosphere, intensity and contrast. 
+This is going to be a daylight scene like in the end of the afternoon. The stadium has 
+spotlights along the white marquee.</p></details><details open><summary>STYLE</summary><p>Make this image photo realistic. Corona rendered style.</p></details><details open><summary>PRESERVE</summary><p>What must be preserved and unchanged 
+Let&#x27;s preserve the overall dimensions, perspective And fidelity Elements fidelity</p></details></div></section><section class="ex02-stage"><p class="label">03 — Primeira geração</p><h3>O estádio em uso</h3><figure><img src="imagens/ex02_estadio_primeiro_resultado.png" alt="Imagem gerada de um estádio com relvado, jogadores e adeptos nas bancadas vermelhas e amarelas." loading="lazy"><figcaption>Primeira imagem gerada a partir da vista do SketchUp e dos prompts.</figcaption></figure></section><section class="ex02-stage"><p class="label">04 — Revisão e novo enquadramento</p><h3>Ajustar a luz e aproximar a ação</h3><div class="ex02-grid"><figure><img src="imagens/ex02_estadio_iluminacao.png" alt="Vista geral do estádio apresentada na etapa de revisão da iluminação." loading="lazy"><figcaption>Imagem apresentada na etapa de revisão e exploração de um novo ponto de vista.</figcaption></figure><div><p class="ex02-note">A revisão pede que os projetores sejam colocados por baixo da cobertura. Em seguida, um novo prompt solicita uma vista aproximada do guarda-redes a defender uma bola no mesmo estádio.</p><details open><summary>PROMPTS DE REVISÃO — ORIGINAIS</summary><p>the lights in the red area are located wrong. they should be under, like the area in blue​
+can you add a closeup view of the goalie catching a ball in this stadium​</p></details></div></div></section><section class="ex02-stage ex02-result"><p class="label">05 — Resultado final · Novo ponto de vista</p><h3>À escala da ação</h3><figure><img src="imagens/ex02_estadio_guarda_redes.png" alt="Imagem gerada de um guarda-redes a apanhar uma bola junto à baliza, com as bancadas do estádio ao fundo." loading="lazy"><figcaption>Exploração de um novo enquadramento: guarda-redes em ação no estádio. Imagem gerada com IA a partir do processo apresentado.</figcaption></figure></section>
+<section class="ex02-intro"><p class="label">Grupo 8 — EX02 · Estudo 03 · Render 01</p><h2>A fachada e a cidade</h2><p class="sub">A partir de um render de um edifício residencial na frente ribeirinha do Montijo, os prompts trabalham os materiais, a presença humana e a luz de fim de tarde. As revisões afinam a continuidade das passagens pedonais e a distribuição da vegetação.</p></section><section class="ex02-stage"><p class="label">01 — Ponto de partida</p><h3>O render original</h3><figure><img src="imagens/ex02_render_1_original.jpg" alt="Render original utilizado como referência para a geração da imagem." loading="lazy"><figcaption>Render original utilizado como referência para a geração da imagem.</figcaption></figure></section><section class="ex02-stage"><p class="label">02 — Instruções de geração</p><h3>Prompts de transformação</h3><p class="ex02-note">Prompts originais em inglês, tal como apresentados no exercício.</p><div class="ex02-prompts"><details open><summary>BUILDING</summary><p>This is a residencial building. We are outside of the building looking into it. This building 
+has 5 floors with the first being commercial. The main material of the building is brick, 
+the framing on the windows is made of wine red aluminium, and the stairs are made of 
+concrete with a beige finish. The centre of the building has a garden lougradouro.</p></details><details open><summary>CONTEXT</summary><p>Site, city, vegetation, uses and human presence. 
+This residential building is located at the riverfront of Montijo, facing the estuary. The 
+building aligned behind it follow the same visual language. The road in front of it is 
+asphalt and it is a 2 road avenue, and the roadside pavement is made of concrete tiles. 
+Please add greenery to the separator in the  road, and passageways for pedestrians. 
+Also please add people throughout the scene.</p></details><details open><summary>LIGHT</summary><p>Time, orientation, atmosphere, intensity and contrast. 
+This is going to be a daylight scene like in the end of the afternoon. Place the sun 
+towards the left of the photo like in a sunset.</p></details><details open><summary>STYLE</summary><p>Make this image photo realistic. Corona rendered style.</p></details><details open><summary>PRESERVE</summary><p>What must be preserved and unchanged 
+Let&#x27;s preserve the overall dimensions, perspective And fidelity Elements fidelity&#x27;</p></details></div></section><section class="ex02-stage"><p class="label">03 — Primeira geração</p><h3>A imagem transformada</h3><figure><img src="imagens/ex02_render_1_gerado.jpg" alt="Primeira imagem gerada com IA a partir do render e dos prompts." loading="lazy"><figcaption>Primeira imagem gerada com IA a partir do render e dos prompts.</figcaption></figure></section><section class="ex02-stage"><p class="label">04 — Revisões</p><h3>Passagens e vegetação</h3><div class="ex02-prompts"><details open><summary>PRIMEIRO PROMPT DE CORREÇÃO</summary><p>inside the red circle make a pavement for the pedestrians be able to pass. inside the 
+purple area there is no vegetation on the floor</p></details></div><figure><img src="imagens/ex02_render_1_correcao.jpg" alt="Imagem intermédia após o primeiro pedido de correções." loading="lazy"><figcaption>Imagem intermédia após o primeiro pedido de correções.</figcaption></figure><div class="ex02-prompts" style="margin-top:24px"><details open><summary>SEGUNDO PROMPT DE CORREÇÃO</summary><p>on the red area, just keep the crosswalk continuous. and the orange, keep the 
+vegetation</p></details></div></section><section class="ex02-stage ex02-result"><p class="label">05 — Resultado final</p><h3>A continuidade do espaço público</h3><figure><img src="imagens/ex02_render_1_final.jpg" alt="Resultado final após os pedidos de correção das passagens pedonais e da vegetação. Imagem gerada com IA." loading="lazy"><figcaption>Resultado final após os pedidos de correção das passagens pedonais e da vegetação. Imagem gerada com IA.</figcaption></figure></section>
+<section class="ex02-intro"><p class="label">Grupo 8 — EX02 · Estudo 04 · Render 02</p><h2>O estádio no território</h2><p class="sub">Uma vista aérea renderizada do estádio do Oriental de Lisboa serve de base à geração de uma imagem com jogadores, adeptos e vegetação envolvente. A revisão pede a reposição de espaços verdes interpretados como lugares de bancada.</p></section><section class="ex02-stage"><p class="label">01 — Ponto de partida</p><h3>O render original</h3><figure><img src="imagens/ex02_render_2_original.jpg" alt="Render original utilizado como referência para a geração da imagem." loading="lazy"><figcaption>Render original utilizado como referência para a geração da imagem.</figcaption></figure></section><section class="ex02-stage"><p class="label">02 — Instruções de geração</p><h3>Prompts de transformação</h3><p class="ex02-note">Prompts originais em inglês, tal como apresentados no exercício.</p><div class="ex02-prompts"><details open><summary>BUILDING</summary><p>Program, volume, fixed elements and point of view. 
+It is a football stadium for the Oriental de Lisboa club (in Chelas). The view is from a 
+camera and looking towards a corner (as you can see) there are two stands, between 
+them is the main access area with some support bars.</p></details><details open><summary>CONTEXT</summary><p>Site, city, vegetation, uses and human presence. 
+Insert the pitch and all visible equipment (goalposts) and some players on the field as 
+well as some fans in the stands. On the green area outside the stadium, make low 
+vegetation</p></details><details open><summary>MATERIAL</summary><p>The stands are a mixture of yellow and red(s), the club&#x27;s colors… 
+The canopy above the stands is white and the arches are red (dark – the club&#x27;s color 
+(maroon)). The exterior &#x27;shell&#x27; of the stadium is this color inside (and beige on the 
+outside, but it may not be visible from this angle).</p></details><details open><summary>LIGHT</summary><p>Time, orientation, atmosphere, intensity and contrast. 
+This is going to be a daylight scene like in the end of the afternoon. The stadium has 
+spotlights along the white marquee.</p></details><details open><summary>STYLE</summary><p>Make this image photo realistic. Corona rendered style.</p></details><details open><summary>PRESERVE</summary><p>What must be preserved and unchanged 
+
+Let&#x27;s preserve the overall dimensions, perspective And fidelity Elements fidelity</p></details></div></section><section class="ex02-stage"><p class="label">03 — Primeira geração</p><h3>A imagem transformada</h3><figure><img src="imagens/ex02_render_2_gerado.jpg" alt="Primeira imagem gerada com IA a partir do render e dos prompts." loading="lazy"><figcaption>Primeira imagem gerada com IA a partir do render e dos prompts.</figcaption></figure></section><section class="ex02-stage"><p class="label">04 — Revisão</p><h3>Preservar os espaços verdes</h3><details open><summary>PROMPT DE CORREÇÃO</summary><p>This are not seats . please make them green spaces like the original photo</p></details></section><section class="ex02-stage ex02-result"><p class="label">05 — Resultado final</p><h3>O estádio e a envolvente</h3><figure><img src="imagens/ex02_render_2_final.jpg" alt="Resultado após o pedido de correção dos espaços verdes. Imagem gerada com IA." loading="lazy"><figcaption>Resultado após o pedido de correção dos espaços verdes. Imagem gerada com IA.</figcaption></figure></section>
+<section class="ex02-intro"><p class="label">Grupo 8 — EX02 · Estudo 05 · Render 03</p><h2>O jardim e a atmosfera</h2><p class="sub">O render de um jardim interior de um edifício residencial no Montijo é transformado numa imagem com vegetação mais realista, caminhos em pedra e presença humana. Um segundo prompt explora o mesmo espaço num dia de chuva.</p></section><section class="ex02-stage"><p class="label">01 — Ponto de partida</p><h3>O render original</h3><figure><img src="imagens/ex02_render_3_original.jpg" alt="Render original utilizado como referência para a geração da imagem." loading="lazy"><figcaption>Render original utilizado como referência para a geração da imagem.</figcaption></figure></section><section class="ex02-stage"><p class="label">02 — Instruções de geração</p><h3>Prompts de transformação</h3><p class="ex02-note">Prompts originais em inglês, tal como apresentados no exercício.</p><div class="ex02-prompts"><details open><summary>BUILDING</summary><p>This is a residencial building. We are outside of the building looking into it. This building has 5 
+floors with the first being commercial. The main material of the building is brick, the framing 
+on the windows is made of wine red aluminium, and the stairs are made of concrete with a 
+beige finish. The centre of the building has a garden lougradouro.</p></details><details open><summary>CONTEXT</summary><p>Site, city, vegetation, uses and human presence. 
+This residential building is located at the riverfront of Montijo, facing the estuary. The building 
+aligned behind it follow the same visual language.  the roadside pavement is made of 
+concrete tiles. Add the stone to the walkway through the garden, and make the greenery 
+more realistic. Also please add people throughout the scene.</p></details><details open><summary>LIGHT</summary><p>Time, orientation, atmosphere, intensity and contrast. 
+This is going to be a daylight scene like in the end of the afternoon. Place the sun towards the 
+left of the photo like in a sunset.</p></details><details open><summary>STYLE</summary><p>Make this image photo realistic. Corona rendered style.</p></details><details open><summary>PRESERVE</summary><p>What must be preserved and unchanged 
+Let&#x27;s preserve the overall dimensions, perspective And fidelity Elements fidelity&#x27;</p></details></div></section><section class="ex02-stage"><p class="label">03 — Primeira geração</p><h3>A imagem transformada</h3><figure><img src="imagens/ex02_render_3_gerado.jpg" alt="Primeira imagem gerada com IA a partir do render e dos prompts." loading="lazy"><figcaption>Primeira imagem gerada com IA a partir do render e dos prompts.</figcaption></figure></section><section class="ex02-stage"><p class="label">04 — Variação atmosférica</p><h3>Um dia de chuva</h3><details open><summary>PROMPT DE VARIAÇÃO</summary><p>now make it in a rainy day​
+​</p></details></section><section class="ex02-stage ex02-result"><p class="label">05 — Resultado final</p><h3>A paisagem sob a chuva</h3><figure><img src="imagens/ex02_render_3_chuva.jpg" alt="Variante gerada para um dia de chuva, a partir do estudo do jardim interior. Imagem gerada com IA." loading="lazy"><figcaption>Variante gerada para um dia de chuva, a partir do estudo do jardim interior. Imagem gerada com IA.</figcaption></figure></section>
+
+  <section class="ai-disclosure" aria-labelledby="declaracao-ex02">
+    <div class="card">
+      <h4 id="declaracao-ex02">Declaração de autoria e de utilização de IA</h4>
+      <p>O Grupo 8 utilizou ferramentas de geração de imagem por IA a partir de desenhos, modelos 3D e renders de referência. Os comandos e as imagens intermédias documentam as iterações de cada estudo. O grupo assume a autoria do trabalho apresentado.</p>
+    </div>
+    <div class="back-to-top"><a href="#landing">Voltar ao topo <span aria-hidden="true">↑</span></a></div>
+  </section>
+</div>
+
+<div id="tab-ex03" hidden>
+<section class="exercise-cover">
+  <img class="exercise-cover-image" src="imagens/maps_1km.jpg" alt="" loading="lazy">
+  <div class="exercise-cover-content">
+    <p class="label">Grupo 8 — EX03</p>
+    <h2 class="hero-title">Enquadramento <span class="outline">técnico e legal</span></h2>
+  </div>
+</section>
+<section class="legal-intro"><p class="label">Grupo 8 — EX03</p><h2>Enquadramento Técnico e Legal:<br><em>transformar regras em condições de projeto</em></h2><p class="sub">Cinco quadros de enquadramento para o projeto habitacional em Sesimbra: do uso do solo ao desempenho energético, cada regra é associada a uma condição de projeto.</p><div class="legal-links"><a href="#ex03-1"><span>01</span> PDM</a><a href="#ex03-2"><span>02</span> RJUE</a><a href="#ex03-3"><span>03</span> RGEU</a><a href="#ex03-4"><span>04</span> Acessibilidades</a><a href="#ex03-5"><span>05</span> SCE</a><a href="#ex03-6"><span>06</span> Resumo</a></div><p class="legal-note">Conteúdo transposto dos seis ficheiros MD fornecidos, com as referências e a data de consulta neles indicadas: 26/10/2026. As indicações “SEM FONTE” são mantidas. A transposição não constitui verificação da vigência ou da aplicabilidade dos diplomas.</p></section><section class="legal-section" id="ex03-1" aria-labelledby="ex03-title-1"><p class="label">Quadro 01 · 8 requisitos</p><h3 id="ex03-title-1">PDM</h3><p class="legal-subtitle">Parâmetros urbanísticos e condicionantes</p><div class="legal-scroll" tabindex="0" role="region" aria-label="Quadro PDM — deslocar horizontalmente"><table class="legal-table"><caption>Parâmetros urbanísticos e condicionantes</caption><thead><tr><th scope="col">Item</th><th scope="col">Exigência (Diploma + Artigo/Secção)</th><th scope="col">Valor ou Critério (SI)</th><th scope="col">Citação Literal (máx. 30 palavras)</th><th scope="col">Efeito na Parcela / Condição para o Projeto</th><th scope="col">Data de Consulta</th></tr></thead><tbody><tr><th scope="row">1. Categoria de solo e usos compatíveis</th><td>Regulamento do PDM de Sesimbra (Declaração n.º 9/2023), Artigo 8.º, n.º 2 <a class="legal-ref" href="#ex03-ref-1-3">[3]</a></td><td>Solo Urbano / Espaços urbanos/urbanizáveis (uso predominantemente habitacional, comércio e serviços) <a class="legal-ref" href="#ex03-ref-1-3">[3]</a>. Para o estatuto específico &quot;Não Atribuída&quot;, os parâmetros de detalhe estão <mark>SEM FONTE</mark> <a class="legal-ref" href="#ex03-ref-1-3">[3]</a>.</td><td>&quot;Espaços urbanos/urbanizáveis, destinados predominantemente a habitação e equipamento complementar e ainda a unidades comerciais, de serviços, hoteleiros ou similares...&quot; <a class="legal-ref" href="#ex03-ref-1-3">[3]</a></td><td>Viabiliza o uso habitacional pretendido, mas obriga à emissão de Pedido de Informação Prévia (PIP) ou Plano de Pormenor para definir os parâmetros de detalhe da categoria <a class="legal-ref" href="#ex03-ref-1-3">[3]</a><a class="legal-ref" href="#ex03-ref-1-4">[4]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">2. Índice de utilização e área de construção máxima</th><td><mark>SEM FONTE</mark> (Regulamento do PDM de Sesimbra — falta Plano de Pormenor / Ficha de Especificação de Loteamento) <a class="legal-ref" href="#ex03-ref-1-3">[3]</a></td><td><mark>SEM FONTE</mark> (Não consta valor literal de índice para a designação &quot;Não Atribuída&quot;). A.C. máx. = 4500 m2×Iˊndice (<mark>SEM FONTE</mark>)</td><td><mark>SEM FONTE</mark></td><td>Impossibilidade de determinar a Área de Construção Máxima (m2) até à fixação do índice aplicável por instrumento de detalhe municipal <a class="legal-ref" href="#ex03-ref-1-4">[4]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">3. Cércea / altura máxima e número de pisos</th><td>REGEU (Decreto-Lei n.º 38 382), Artigo 59.º <a class="legal-ref" href="#ex03-ref-1-5">[5]</a> (PDM Sesimbra sem valor específico para &quot;Não Atribuída&quot;: <mark>SEM FONTE</mark>)</td><td>Limitação da altura pelo plano de 45∘ a partir do alinhamento da edificação fronteira <a class="legal-ref" href="#ex03-ref-1-5">[5]</a>. Número de pisos exato: <mark>SEM FONTE</mark>.</td><td>&quot;A altura de qualquer edificação será fixada de forma que (...) nenhum dos seus elementos (...) ultrapasse o limite definido pela linha recta a 45 graus...&quot; <a class="legal-ref" href="#ex03-ref-1-5">[5]</a></td><td>A altura da edificação fica condicionada à largura das vias confinantes (Rua das Primaveras / Av. das Acácias) e ao plano inclinado de 45∘ <a class="legal-ref" href="#ex03-ref-1-5">[5]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">4. Afastamentos mínimos (vias, confrontações, logradouros)</th><td>REGEU, Artigo 60.º e Artigo 62.º, § 2.º <a class="legal-ref" href="#ex03-ref-1-5">[5]</a>; PDM Sesimbra, Artigo 12.º, n.º 3, al. b) <a class="legal-ref" href="#ex03-ref-1-6">[6]</a><a class="legal-ref" href="#ex03-ref-1-7">[7]</a></td><td>Mínimo de 10 m entre fachadas habitáveis <a class="legal-ref" href="#ex03-ref-1-5">[5]</a>; profundidade de logradouro ≥0,5×altura da fachada <a class="legal-ref" href="#ex03-ref-1-5">[5]</a>; afastamento ao eixo de vias: 12 m a 20 m <a class="legal-ref" href="#ex03-ref-1-7">[7]</a>.</td><td>&quot;a distância mínima entre fachadas de edificações nas quais existam vãos de compartimentos de habitação não poderá ser inferior a 10 metros.&quot; <a class="legal-ref" href="#ex03-ref-1-5">[5]</a></td><td>A implantação no terreno de 4500 m2 deve garantir recuo mínimo de 10 m para fachadas com janelas de habitação e salvaguardar a faixa de proteção viária das ruas confinantes <a class="legal-ref" href="#ex03-ref-1-5">[5]</a><a class="legal-ref" href="#ex03-ref-1-7">[7]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">5. Área de implantação máxima e área impermeabilizada máxima</th><td><mark>SEM FONTE</mark> (Regulamento do PDM de Sesimbra, Artigo 6.º / Artigo 177.º — faltam índices específicos de implantação/impermeabilização para &quot;Não Atribuída&quot;) <a class="legal-ref" href="#ex03-ref-1-8">[8]</a><a class="legal-ref" href="#ex03-ref-1-9">[9]</a></td><td><mark>SEM FONTE</mark></td><td><mark>SEM FONTE</mark></td><td>A definição das áreas máximas de implantação (m2) e de impermeabilização (m2) fica dependente do regulamento do loteamento ou plano de urbanização local em falta <a class="legal-ref" href="#ex03-ref-1-4">[4]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">6. Estacionamento mínimo exigido para o uso</th><td>Regulamento do PDM de Sesimbra (Declaração n.º 9/2023), Artigo 103.º, n.º 4 <a class="legal-ref" href="#ex03-ref-1-10">[10]</a>; Decreto-Lei n.º 163/2006, Anexo Secção 3.2.6 <a class="legal-ref" href="#ex03-ref-1-11">[11]</a></td><td>1,5 lugares/fogo (0,5 puˊblicos + 1,0 privado) <a class="legal-ref" href="#ex03-ref-1-10">[10]</a>. Mínimo de 1 lugar adaptado a mobilidade condicionada em lotação &lt;50 lugares <a class="legal-ref" href="#ex03-ref-1-11">[11]</a>.</td><td>&quot;Estacionamento público: 0,5 lugares/fogo (...) Estacionamento total: 1,5 lugares/fogo...&quot; <a class="legal-ref" href="#ex03-ref-1-10">[10]</a></td><td>O projeto habitacional deve prever obrigatoriamente 1,5 lugares de estacionamento por cada fogo criado dentro do lote ou na área de cedência <a class="legal-ref" href="#ex03-ref-1-10">[10]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">7. Condicionantes sobrepostas à parcela</th><td>Regulamento do PDM de Sesimbra (Declaração n.º 9/2023), Artigo 1.º-A, n.º 1, al. b) <a class="legal-ref" href="#ex03-ref-1-12">[12]</a>, Artigo 145.º <a class="legal-ref" href="#ex03-ref-1-13">[13]</a> e Artigo 147.º <a class="legal-ref" href="#ex03-ref-1-14">[14]</a> (POC-EO)</td><td>Sobreposição do Programa da Orla Costeira Espichel-Odeceixe (POC-EO) / Faixas de Proteção e Salvaguarda Costeira <a class="legal-ref" href="#ex03-ref-1-12">[12]</a><a class="legal-ref" href="#ex03-ref-1-14">[14]</a>. (REN/RAN específicas grafadas na Planta de Condicionantes em falta).</td><td>&quot;as normas relativas à faixa de proteção costeira, à faixa de proteção complementar, às faixas de salvaguarda (...) aplicam-se cumulativamente, prevalecendo (...) as mais restritivas.&quot; <a class="legal-ref" href="#ex03-ref-1-13">[13]</a></td><td>Submissão obrigatória do projeto arquitetónico a parecer/autorização das entidades de tutela da Orla Costeira (APA / ICNF), prevalecendo o regime de proteção mais restritivo <a class="legal-ref" href="#ex03-ref-1-13">[13]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">8. Servidões non edificandi ou restrições de altura</th><td>Regulamento do PDM de Sesimbra (Declaração n.º 9/2023), Artigo 12.º, n.º 3, al. b) <a class="legal-ref" href="#ex03-ref-1-6">[6]</a><a class="legal-ref" href="#ex03-ref-1-7">[7]</a> e Artigo 152.º/153.º <a class="legal-ref" href="#ex03-ref-1-15">[15]</a><a class="legal-ref" href="#ex03-ref-1-16">[16]</a></td><td>Faixa non aedificandi ao longo de estradas (20 m para Nível 1; 15 m para Nível 2; 12 m para Nível 3, medidas ao eixo) <a class="legal-ref" href="#ex03-ref-1-7">[7]</a>. Interdição na Faixa de Proteção Costeira do POC-EO <a class="legal-ref" href="#ex03-ref-1-15">[15]</a>.</td><td>&quot;nos espaços urbanos/urbanizáveis (...) devendo ser asseguradas as seguintes faixas de proteção, medidas para um e para outro lado do eixo das vias (...) Nível 3 — 12 m.&quot; <a class="legal-ref" href="#ex03-ref-1-6">[6]</a><a class="legal-ref" href="#ex03-ref-1-7">[7]</a></td><td>Condiciona a implantação de vedações e edifícios ao recuo legal obrigatório em relação aos eixos da R. das Primaveras e Av. das Acácias <a class="legal-ref" href="#ex03-ref-1-6">[6]</a><a class="legal-ref" href="#ex03-ref-1-7">[7]</a>.</td><td>26/10/2026</td></tr></tbody></table></div><details class="legal-sources"><summary>Fontes e versões utilizadas</summary><p><strong>Plano Diretor Municipal de Sesimbra (PDM)</strong>: Regulamento republicado com a Alteração por Adaptação decorrente do Programa da Orla Costeira Espichel-Odeceixe (POC-EO), aprovada por <strong>Declaração n.º 9/2023</strong> (_Diário da República_, 2.ª série, n.º 16, de 23 de janeiro de 2023) <a class="legal-ref" href="#ex03-ref-1-1">[1]</a><a class="legal-ref" href="#ex03-ref-1-17">[17]</a>, em conjugação com a versão ratificada pela <strong>Resolução do Conselho de Ministros n.º 15/98</strong> <a class="legal-ref" href="#ex03-ref-1-18">[18]</a>.</p><p><strong>Regulamento Geral das Edificações Urbanas (REGEU)</strong>: Decreto-Lei n.º 38 382, de 7 de agosto de 1951, na sua redação atual <a class="legal-ref" href="#ex03-ref-1-5">[5]</a>.</p><p><strong>Regime de Acessibilidades</strong>: Decreto-Lei n.º 163/2006, de 8 de agosto <a class="legal-ref" href="#ex03-ref-1-11">[11]</a><a class="legal-ref" href="#ex03-ref-1-19">[19]</a>.</p><p><strong>Data de Consulta</strong>: 26 de outubro de 2026.</p><ol class="legal-refs"><li id="ex03-ref-1-1" value="1">alteracao8_pdm.pdf</li><li id="ex03-ref-1-2" value="2">rcm158_98.pdf</li><li id="ex03-ref-1-3" value="3">alteracao8_pdm.pdf</li><li id="ex03-ref-1-4" value="4">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-1-5" value="5">REGEU.pdf</li><li id="ex03-ref-1-6" value="6">alteracao8_pdm.pdf</li><li id="ex03-ref-1-7" value="7">alteracao8_pdm.pdf</li><li id="ex03-ref-1-8" value="8">alteracao8_pdm.pdf</li><li id="ex03-ref-1-9" value="9">alteracao8_pdm.pdf</li><li id="ex03-ref-1-10" value="10">rcm158_98.pdf</li><li id="ex03-ref-1-11" value="11">Decreto-Lei_163-2006_Acessibilidades.pdf</li><li id="ex03-ref-1-12" value="12">alteracao8_pdm.pdf</li><li id="ex03-ref-1-13" value="13">alteracao8_pdm.pdf</li><li id="ex03-ref-1-14" value="14">alteracao8_pdm.pdf</li><li id="ex03-ref-1-15" value="15">alteracao8_pdm.pdf</li><li id="ex03-ref-1-16" value="16">alteracao8_pdm.pdf</li><li id="ex03-ref-1-17" value="17">alteracao8_pdm.pdf</li><li id="ex03-ref-1-18" value="18">rcm158_98.pdf</li><li id="ex03-ref-1-19" value="19">Decreto-Lei_163-2006_Acessibilidades.pdf</li></ol></details></section><section class="legal-section" id="ex03-2" aria-labelledby="ex03-title-2"><p class="label">Quadro 02 · 7 requisitos</p><h3 id="ex03-title-2">RJUE</h3><p class="legal-subtitle">Procedimentos e licenciamento urbanístico</p><div class="legal-scroll" tabindex="0" role="region" aria-label="Quadro RJUE — deslocar horizontalmente"><table class="legal-table"><caption>Procedimentos e licenciamento urbanístico</caption><thead><tr><th scope="col">Item</th><th scope="col">Exigência (Diploma + Artigo/Secção)</th><th scope="col">Conteúdo/Valor</th><th scope="col">Citação Literal (máx. 30 palavras)</th><th scope="col">Obrigação para o Futuro Projeto</th><th scope="col">Data de Consulta</th></tr></thead><tbody><tr><th scope="row">1. Tipo de operação urbanística e seu enquadramento</th><td>RJUE (Decreto-Lei n.º 555/99), Artigo 2.º, alíneas b) e j)<a class="legal-ref" href="#ex03-ref-2-5">[5]</a>; Portaria n.º 320/2026/1, Anexo I, Secção 1<a class="legal-ref" href="#ex03-ref-2-6">[6]</a></td><td>Obras de construção (criação de novas edificações) enquadradas no conceito geral de operação urbanística (edificação e uso do solo)<a class="legal-ref" href="#ex03-ref-2-5">[5]</a>.</td><td>&quot;«Obras de construção», as obras de criação de novas edificações; (...) «Operações urbanísticas», as operações materiais de urbanização, de edificação, utilização dos edifícios ou do solo...&quot;<a class="legal-ref" href="#ex03-ref-2-5">[5]</a></td><td>Exigência legal: Classificação formal do pedido como &quot;obra de construção&quot; para habitação no formulário único de instrução<a class="legal-ref" href="#ex03-ref-2-6">[6]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">2. Procedimento aplicável e justificação</th><td>RJUE, Artigo 4.º, n.º 2, alínea c)<a class="legal-ref" href="#ex03-ref-2-3">[3]</a> e Artigo 13.º-A<a class="legal-ref" href="#ex03-ref-2-7">[7]</a>; PDM Sesimbra (Declaração n.º 9/2023), Artigo 1.º-A<a class="legal-ref" href="#ex03-ref-2-8">[8]</a></td><td>Licenciamento municipal<a class="legal-ref" href="#ex03-ref-2-3">[3]</a>. A construção nova fora de loteamento/plano de pormenor e em área abrangida por Instrumento de Gestão Territorial / POC exige licença e não comunicação prévia<a class="legal-ref" href="#ex03-ref-2-3">[3]</a>.</td><td>&quot;Estão sujeitas a licenciamento: (...) c) As obras de construção (...) de imóveis em áreas não abrangidas por operação de loteamento ou por plano de pormenor...&quot;<a class="legal-ref" href="#ex03-ref-2-3">[3]</a></td><td>Exigência legal: Submissão prévia do pedido de Licenciamento (ou PIP voluntário) à Câmara Municipal de Sesimbra<a class="legal-ref" href="#ex03-ref-2-3">[3]</a><a class="legal-ref" href="#ex03-ref-2-6">[6]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">3. Elementos instrutórios e peças exigidas</th><td>Portaria n.º 320/2026/1, Artigo 1.º, n.º 2<a class="legal-ref" href="#ex03-ref-2-9">[9]</a>, Anexo V (Capítulo IV, n.º 24)<a class="legal-ref" href="#ex03-ref-2-10">[10]</a> e Anexo VI, n.º 1, al. c)<a class="legal-ref" href="#ex03-ref-2-18">[18]</a></td><td>Requerimento único (Anexo I)<a class="legal-ref" href="#ex03-ref-2-6">[6]</a>, Projeto de Arquitetura<a class="legal-ref" href="#ex03-ref-2-10">[10]</a>, Projetos de Especialidades<a class="legal-ref" href="#ex03-ref-2-14">[14]</a>, Memória Descritiva<a class="legal-ref" href="#ex03-ref-2-19">[19]</a>, Plano de Acessibilidades<a class="legal-ref" href="#ex03-ref-2-11">[11]</a> e Folha de Cálculo de Índices e Parâmetros Urbanísticos<a class="legal-ref" href="#ex03-ref-2-18">[18]</a>.</td><td>&quot;A folha de cálculo de índices e parâmetros urbanísticos contidos no quadro sinóptico, quando seja exigível, são ainda entregues em formato ODS, XLS ou XLSX.&quot;<a class="legal-ref" href="#ex03-ref-2-18">[18]</a></td><td>Exigência legal: Instrução completa do dossier com todas as peças escritas, desenhadas e ficheiro editável do quadro sinóptico/índices<a class="legal-ref" href="#ex03-ref-2-10">[10]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">4. Formatos e formalidades de entrega</th><td>RJUE, Artigo 8.º-A, n.º 1<a class="legal-ref" href="#ex03-ref-2-20">[20]</a>; Portaria n.º 320/2026/1, Anexo VI, n.º 1 e n.º 8<a class="legal-ref" href="#ex03-ref-2-18">[18]</a></td><td>Tramitação desmaterializada: Peças escritas e desenhadas em PDF/A<a class="legal-ref" href="#ex03-ref-2-21">[21]</a>; Planta de implantação em DWG georreferenciada<a class="legal-ref" href="#ex03-ref-2-18">[18]</a>; Folha de cálculo em ODS/XLS/XLSX<a class="legal-ref" href="#ex03-ref-2-18">[18]</a>; Assinatura digital qualificada (CC/CMD/SCAP)<a class="legal-ref" href="#ex03-ref-2-22">[22]</a>.</td><td>&quot;As peças escritas e desenhadas são entregues em formato PDF/A (...) A planta de implantação deverá ser ainda apresentada em formato dwg (...) a folha de cálculo de índices (...) em formato ODS, XLS ou XLSX.&quot;<a class="legal-ref" href="#ex03-ref-2-18">[18]</a><a class="legal-ref" href="#ex03-ref-2-21">[21]</a></td><td>Exigência legal: Submissão digital exclusiva na plataforma eletrónica municipal<a class="legal-ref" href="#ex03-ref-2-20">[20]</a><a class="legal-ref" href="#ex03-ref-2-21">[21]</a>. (A entrega em suporte papel é mera exceção por indisponibilidade técnica — Anexo VI, n.º 7)<a class="legal-ref" href="#ex03-ref-2-22">[22]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">5. Termos de responsabilidade e seguro exigidos</th><td>RJUE, Artigo 10.º<a class="legal-ref" href="#ex03-ref-2-20">[20]</a>; Portaria n.º 320/2026/1, Anexo V, n.º 24, al. m) e n)<a class="legal-ref" href="#ex03-ref-2-16">[16]</a>, Anexo VI, Cap. III/IV<a class="legal-ref" href="#ex03-ref-2-23">[23]</a><a class="legal-ref" href="#ex03-ref-2-24">[24]</a></td><td>Termos de Responsabilidade dos autores e coordenador de projeto<a class="legal-ref" href="#ex03-ref-2-23">[23]</a>; Seguro de Responsabilidade Civil dos técnicos (Lei n.º 31/2009)<a class="legal-ref" href="#ex03-ref-2-16">[16]</a><a class="legal-ref" href="#ex03-ref-2-23">[23]</a>; Seguro de Acidentes de Trabalho (Lei n.º 98/2009)<a class="legal-ref" href="#ex03-ref-2-16">[16]</a>.</td><td>&quot;Comprovativo da contratação de seguro de responsabilidade civil do diretor de obra (...) Apólice de seguro que cubra a responsabilidade pela reparação dos danos emergentes de acidentes de trabalho...&quot;<a class="legal-ref" href="#ex03-ref-2-16">[16]</a></td><td>Exigência legal: Apresentação obrigatória de declarações e comprovativos de seguros válidos emitidos por seguradoras para todos os técnicos subscritores<a class="legal-ref" href="#ex03-ref-2-16">[16]</a><a class="legal-ref" href="#ex03-ref-2-23">[23]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">6. Consultas externas / pareceres previsíveis</th><td>RJUE, Artigo 13.º e Artigo 13.º-A<a class="legal-ref" href="#ex03-ref-2-7">[7]</a><a class="legal-ref" href="#ex03-ref-2-25">[25]</a>; PDM Sesimbra (Declaração n.º 9/2023), Artigo 1.º-A e Artigo 145.º<a class="legal-ref" href="#ex03-ref-2-8">[8]</a><a class="legal-ref" href="#ex03-ref-2-26">[26]</a></td><td>Consulta de localização centralizada através da CCDR LVT como entidade coordenadora<a class="legal-ref" href="#ex03-ref-2-7">[7]</a>, visando parecer vinculativo da APA (Agência Portuguesa do Ambiente) e ICNF em virtude do POC Alcobaça – Cabo Espichel<a class="legal-ref" href="#ex03-ref-2-7">[7]</a>.</td><td>&quot;A consulta de entidades da administração central (...) que se devam pronunciar sobre a operação urbanística em razão da localização, é efetuada através de uma única entidade coordenadora, a CCDR...&quot;<a class="legal-ref" href="#ex03-ref-2-7">[7]</a></td><td>Exigência legal: A instrução deve contemplar os elementos necessários para a consulta via CCDR, devendo a arquitetura conformar-se com as restrições do POC<a class="legal-ref" href="#ex03-ref-2-7">[7]</a><a class="legal-ref" href="#ex03-ref-2-8">[8]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">7. Prazos aplicáveis e controlo sucessivo</th><td>RJUE, Artigo 23.º, n.º 1 e 2<a class="legal-ref" href="#ex03-ref-2-27">[27]</a>, Artigo 93.º<a class="legal-ref" href="#ex03-ref-2-28">[28]</a>, Artigo 98.º<a class="legal-ref" href="#ex03-ref-2-29">[29]</a>, Artigo 102.º a 107.º<a class="legal-ref" href="#ex03-ref-2-30">[30]</a><a class="legal-ref" href="#ex03-ref-2-31">[31]</a>, Artigo 111.º<a class="legal-ref" href="#ex03-ref-2-32">[32]</a></td><td>Prazo de decisão: 120 dias (área bruta ≤300 m2) ou 150 dias (300 m2&lt;ABC≤2200 m2)<a class="legal-ref" href="#ex03-ref-2-27">[27]</a>. Sujeito a deferimento tácito<a class="legal-ref" href="#ex03-ref-2-27">[27]</a><a class="legal-ref" href="#ex03-ref-2-32">[32]</a>. Fiscalização posterior sujeita a embargo, demolição e coimas até €200.000 (singulares) / €450.000 (coletivas)<a class="legal-ref" href="#ex03-ref-2-29">[29]</a><a class="legal-ref" href="#ex03-ref-2-31">[31]</a>.</td><td>&quot;A câmara municipal delibera sobre o pedido de licenciamento: a) No prazo de 120 dias (...) b) No prazo de 150 dias (...) A deliberação (...) está sujeita a deferimento tácito.&quot;<a class="legal-ref" href="#ex03-ref-2-27">[27]</a></td><td>Exigência legal: O projeto deve assegurar rigor e conformidade estrita; eventuais desconformidades detetadas em sede de fiscalização sucessiva podem originar a nulidade do título ou embargo da obra<a class="legal-ref" href="#ex03-ref-2-29">[29]</a>.</td><td>26/10/2026</td></tr></tbody></table></div><details class="legal-sources"><summary>Fontes e versões utilizadas</summary><p><strong>Regime Jurídico da Urbanização e da Edificação (RJUE)</strong>: Decreto-Lei n.º 555/99, de 16 de dezembro, na sua redação atualizada (incorporando as alterações do Decreto-Lei n.º 10/2024, de 8 de janeiro)<a class="legal-ref" href="#ex03-ref-2-1">[1]</a><a class="legal-ref" href="#ex03-ref-2-34">[34]</a>.</p><p><strong>Modelos e Elementos Instrutórios</strong>: <strong>Portaria n.º 320/2026/1</strong>, de 31 de julho de 2026<a class="legal-ref" href="#ex03-ref-2-4">[4]</a>.</p><p><strong>Plano Diretor Municipal de Sesimbra</strong>: Regulamento republicado pela Declaração n.º 9/2023, de 23 de janeiro de 2023 (Adaptação aos Programas da Orla Costeira)<a class="legal-ref" href="#ex03-ref-2-8">[8]</a><a class="legal-ref" href="#ex03-ref-2-35">[35]</a>.</p><p><strong>Data de Consulta</strong>: 26 de outubro de 2026.</p><ol class="legal-refs"><li id="ex03-ref-2-1" value="1">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-3" value="3">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-4" value="4">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-5" value="5">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-6" value="6">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-7" value="7">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-8" value="8">alteracao8_pdm.pdf</li><li id="ex03-ref-2-9" value="9">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-10" value="10">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-11" value="11">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-14" value="14">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-16" value="16">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-18" value="18">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-19" value="19">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-20" value="20">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-21" value="21">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-22" value="22">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-23" value="23">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-24" value="24">Portaria_320-2026-1_ApoioRJUE.pdf</li><li id="ex03-ref-2-25" value="25">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-26" value="26">alteracao8_pdm.pdf</li><li id="ex03-ref-2-27" value="27">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-28" value="28">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-29" value="29">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-30" value="30">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-31" value="31">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-32" value="32">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-34" value="34">Decreto-Lei_555-99_RJUE.pdf</li><li id="ex03-ref-2-35" value="35">alteracao8_pdm.pdf</li></ol></details></section><section class="legal-section" id="ex03-3" aria-labelledby="ex03-title-3"><p class="label">Quadro 03 · 5 requisitos</p><h3 id="ex03-title-3">RGEU</h3><p class="legal-subtitle">Edificação, habitabilidade e salubridade</p><div class="legal-scroll" tabindex="0" role="region" aria-label="Quadro RGEU — deslocar horizontalmente"><table class="legal-table"><caption>Edificação, habitabilidade e salubridade</caption><thead><tr><th scope="col">Item</th><th scope="col">Artigo</th><th scope="col">Valor ou Critério (SI)</th><th scope="col">Citação Literal (máx. 30 palavras)</th><th scope="col">Condição a Respeitar no Projeto</th><th scope="col">Data de Consulta</th></tr></thead><tbody><tr><th scope="row">1. Pé-direito livre e altura entre pisos na habitação</th><td>RGEU, Artigo 65.º, n.º 1 e n.º 2<a class="legal-ref" href="#ex03-ref-3-1">[1]</a></td><td>Altura mínima piso a piso: 2,70 m<a class="legal-ref" href="#ex03-ref-3-1">[1]</a>; Pé-direito livre mínimo: 2,40 m (admitindo-se 2,20 m em vestíbulos, corredores, instalações sanitárias, despensas e arrecadações)<a class="legal-ref" href="#ex03-ref-3-1">[1]</a>.</td><td>&quot;A altura mínima, piso a piso, em edificações destinadas à habitação é de 2,70m (...), não podendo ser o pé-direito livre mínimo inferior a 2,40 m (...).&quot;<a class="legal-ref" href="#ex03-ref-3-1">[1]</a></td><td>Garantir a cota livre vertical de 2,40 m em todos os compartimentos habitáveis e a distância entre pavimentos de 2,70 m no projeto de arquitetura<a class="legal-ref" href="#ex03-ref-3-1">[1]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">2. Áreas e dimensões mínimas dos compartimentos habitacionais</th><td>RGEU, Artigo 66.º, n.º 1<a class="legal-ref" href="#ex03-ref-3-1">[1]</a>, Artigo 67.º, n.º 1<a class="legal-ref" href="#ex03-ref-3-3">[3]</a> e Artigo 69.º, n.º 1<a class="legal-ref" href="#ex03-ref-3-4">[4]</a></td><td>Área bruta mínima do fogo: T0 = 35 m2, T1 = 52 m2, T2 = 72 m2, T3 = 91 m2<a class="legal-ref" href="#ex03-ref-3-3">[3]</a>; Compartimentos: Quarto casal = 10,5 m2<a class="legal-ref" href="#ex03-ref-3-2">[2]</a>; Sala = 10 m2 a 16 m2<a class="legal-ref" href="#ex03-ref-3-2">[2]</a><a class="legal-ref" href="#ex03-ref-3-3">[3]</a>; Dimensão mínima: 2,10 m a 2,70 m (círculos inscritíveis de Ø 2,40 m para áreas ≥9,5 m2 e Ø 2,70 m para ≥12 m2)<a class="legal-ref" href="#ex03-ref-3-4">[4]</a>.</td><td>&quot;Os compartimentos de habitação não poderão ser em número e área inferiores aos indicados no quadro (...). As áreas brutas dos fogos terão os seguintes valores mínimos (...).&quot;<a class="legal-ref" href="#ex03-ref-3-1">[1]</a><a class="legal-ref" href="#ex03-ref-3-3">[3]</a></td><td>Assegurar a geometria interior dos compartimentos de acordo com as áreas mínimas regulamentares e a inscrição dos círculos de manobra/largura mínima exigidos por divisão<a class="legal-ref" href="#ex03-ref-3-2">[2]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">3. Vãos de iluminação natural (comunicação direta com o exterior)</th><td>RGEU, Artigo 71.º, n.º 1<a class="legal-ref" href="#ex03-ref-3-5">[5]</a> e Artigo 73.º<a class="legal-ref" href="#ex03-ref-3-5">[5]</a></td><td>Área de vãos: ≥1/10 (10%) da área do compartimento, com o mínimo absoluto de 1,08 m2 no tosco<a class="legal-ref" href="#ex03-ref-3-5">[5]</a>; Afastamento a obstáculo fronteiro: ≥0,5×altura do muro/fachada com o mínimo de 3 m<a class="legal-ref" href="#ex03-ref-3-5">[5]</a>.</td><td>&quot;serão sempre iluminados e ventilados por um ou mais vãos praticados nas paredes, em comunicação directa com o exterior e cuja área total não será inferior a um décimo da área...&quot;<a class="legal-ref" href="#ex03-ref-3-5">[5]</a></td><td>Dimensionar os vãos envidraçados exteriores de salas e quartos para garantir no mínimo 10% da área útil e salvaguardar a distância desimpedida de 3 m<a class="legal-ref" href="#ex03-ref-3-5">[5]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">4. Condições de ventilação dos espaços</th><td>RGEU, Artigo 72.º<a class="legal-ref" href="#ex03-ref-3-5">[5]</a>, Artigo 87.º, n.º 1<a class="legal-ref" href="#ex03-ref-3-6">[6]</a> e Artigo 109.º<a class="legal-ref" href="#ex03-ref-3-7">[7]</a></td><td>Ventilação transversal: Obrigatória no conjunto do fogo (janelas em fachadas opostas)<a class="legal-ref" href="#ex03-ref-3-5">[5]</a>; Instalação sanitária: Vão para o exterior ≥0,54 m2 (abertura ≥0,36 m2) ou ventilação forçada/duto regulamentar<a class="legal-ref" href="#ex03-ref-3-6">[6]</a>; Cozinha: Dispositivos de exaustão de fumos/gases<a class="legal-ref" href="#ex03-ref-3-7">[7]</a>.</td><td>&quot;Deverá ficar assegurada a ventilação transversal do conjunto de cada habitação, em regra por meio de janelas dispostas em duas fachadas opostas.&quot;<a class="legal-ref" href="#ex03-ref-3-5">[5]</a></td><td>Projetar a disposição dos compartimentos de modo a permitir correntes de ar cruzadas no fogo e prever condutas/sistemas de exaustão eficientes em cozinhas e instalações sanitárias<a class="legal-ref" href="#ex03-ref-3-5">[5]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">5. Logradouros, afastamentos e condições de salubridade</th><td>RGEU, Artigo 59.º<a class="legal-ref" href="#ex03-ref-3-8">[8]</a>, Artigo 60.º<a class="legal-ref" href="#ex03-ref-3-8">[8]</a>, Artigo 62.º, § 2.º<a class="legal-ref" href="#ex03-ref-3-8">[8]</a><a class="legal-ref" href="#ex03-ref-3-9">[9]</a> e Artigo 76.º<a class="legal-ref" href="#ex03-ref-3-5">[5]</a><a class="legal-ref" href="#ex03-ref-3-10">[10]</a></td><td>Distância entre fachadas com habitação: ≥10 m<a class="legal-ref" href="#ex03-ref-3-8">[8]</a>; Profundidade do logradouro: ≥0,5×altura da fachada (mínimo de 6 m) e área ≥40 m2<a class="legal-ref" href="#ex03-ref-3-8">[8]</a><a class="legal-ref" href="#ex03-ref-3-9">[9]</a>; Faixa impermeável de proteção: ≥1 m de largura ao longo do edifício<a class="legal-ref" href="#ex03-ref-3-5">[5]</a><a class="legal-ref" href="#ex03-ref-3-10">[10]</a>.</td><td>&quot;O logradouro (...) deverá ter em todos os seus pontos profundidade não inferior a metade da altura correspondente da fachada adjacente (...) com o mínimo de 6 metros...&quot;<a class="legal-ref" href="#ex03-ref-3-8">[8]</a><a class="legal-ref" href="#ex03-ref-3-9">[9]</a></td><td>Implantar o edifício na parcela garantindo o logradouro tardoz com profundidade mínima de 6 m, afastar fachadas habitáveis no mínimo 10 m e prever o plinto impermeável perimetral de 1 m<a class="legal-ref" href="#ex03-ref-3-5">[5]</a>.</td><td>26/10/2026</td></tr></tbody></table></div><details class="legal-sources"><summary>Fontes e versões utilizadas</summary><p><strong>Regulamento Geral das Edificações Urbanas (RGEU)</strong>: Decreto-Lei n.º 38 382, de 7 de agosto de 1951, com as alterações introduzidas até à sua redação em vigor<a class="legal-ref" href="#ex03-ref-3-1">[1]</a>.</p><p><strong>Data de Consulta</strong>: 26 de outubro de 2026.</p><ol class="legal-refs"><li id="ex03-ref-3-1" value="1">REGEU.pdf</li><li id="ex03-ref-3-2" value="2">REGEU.pdf</li><li id="ex03-ref-3-3" value="3">REGEU.pdf</li><li id="ex03-ref-3-4" value="4">REGEU.pdf</li><li id="ex03-ref-3-5" value="5">REGEU.pdf</li><li id="ex03-ref-3-6" value="6">REGEU.pdf</li><li id="ex03-ref-3-7" value="7">REGEU.pdf</li><li id="ex03-ref-3-8" value="8">REGEU.pdf</li><li id="ex03-ref-3-9" value="9">REGEU.pdf</li><li id="ex03-ref-3-10" value="10">REGEU.pdf</li></ol></details></section><section class="legal-section" id="ex03-4" aria-labelledby="ex03-title-4"><p class="label">Quadro 04 · 8 requisitos</p><h3 id="ex03-title-4">Acessibilidades</h3><p class="legal-subtitle">Normas técnicas de acessibilidade</p><div class="legal-scroll" tabindex="0" role="region" aria-label="Quadro Acessibilidades — deslocar horizontalmente"><table class="legal-table"><caption>Normas técnicas de acessibilidade</caption><thead><tr><th scope="col">Item</th><th scope="col">Referência (Artigo/Secção do Diploma ou do Anexo)</th><th scope="col">Valor ou Critério (SI)</th><th scope="col">Citação Literal (máx. 30 palavras)</th><th scope="col">Condição a Respeitar no Projeto</th><th scope="col">Data de Consulta</th></tr></thead><tbody><tr><th scope="row">1. Percurso acessível (via pública, entrada principal e todos os espaços)</th><td>DL n.º 163/2006, Artigo 2.º, n.º 3 ; Anexo, Secção 2.1.1 , Secção 3.2.1  e Secção 4.3.1</td><td>Largura livre mínima: 1,20 m (Secção 4.3.1) ; Altura livre de obstruções: ≥2,00 m (encerrados) e ≥2,40 m (não encerrados) (Secção 4.5.1) ; Entrada do fogo: Rotação de 360∘ (∅1,50 m) (Secção 3.3.1) .</td><td>&quot;Os edifícios e estabelecimentos devem ser dotados de pelo menos um percurso, designado de acessível, que proporcione o acesso seguro e confortável (...) entre a via pública, o local de entrada/saída principal...&quot;</td><td>Garantir percurso contínuo sem degraus ou obstáculos da via pública até à entrada do prédio e espaços comuns, com largura ≥1,20 m e pé-direito livre ≥2,00 m .</td><td>26/10/2026</td></tr><tr><th scope="row">2. Portas de entrada/saída — largura útil</th><td>DL n.º 163/2006, Anexo, Secção 2.2.3 , Secção 3.3.8  e Secção 4.9.1</td><td>Entrada do edifício: Largura útil ≥0,87 m (Secção 2.2.3) ; Entrada do fogo e compartimentos: Largura útil ≥0,77 m (Secção 4.9.1) ; Altura útil: ≥2,00 m (Secção 4.9.2) .</td><td>&quot;As portas de entrada/saída dos edifícios e estabelecimentos devem ter um largura útil não inferior a 0,87 m, medida entre a face da folha da porta quando aberta e o batente...&quot;</td><td>Projetar vãos de porta da entrada principal do prédio com pelo menos 0,87 m úteis e das habitações/divisões interiores com pelo menos 0,77 m úteis (medidos a 90∘) .</td><td>26/10/2026</td></tr><tr><th scope="row">3. Circulações (patamares, galerias e corredores) e zonas de manobra</th><td>DL n.º 163/2006, Anexo, Secção 2.3.1 , Secção 3.2.7 , Secção 3.3.1 , Secção 3.3.2  e Secção 4.4.1</td><td>Circulação comum: Largura ≥1,20 m (Secção 2.3.1) ; Patamar dos fogos: Manobra de 180∘ (1,50 m×1,20 m) (Secção 3.2.7/4.4.1) ; Corredores do fogo: Largura ≥1,10 m (Secção 3.3.2) ; Hall/Cozinha: Rotação de 360∘ (∅1,50 m) (Secção 3.3.1/3.3.3) .</td><td>&quot;Os patamares, galerias e corredores devem possuir uma largura não inferior a 1,2 m.&quot;  / &quot;Os corredores e outros espaços de circulação horizontal das habitações devem ter uma largura não inferior a 1,1 m...&quot;</td><td>Assegurar largura mínima de 1,20 m nas circulações comuns do prédio e de 1,10 m nos corredores das habitações, prevendo patamares dos fogos com manobra de 180∘ .</td><td>26/10/2026</td></tr><tr><th scope="row">4. Corrimãos</th><td>DL n.º 163/2006, Anexo, Secção 2.3.4 , Secção 2.5.9 , Secção 4.11.1  e Secção 4.11.2</td><td>Altura de instalação: 0,90 m (corredores/escadas) ou duplo a 0,70 m−0,75 m e 0,90 m−0,95 m (rampas &gt;6%) ; Diâmetro preênsil: 0,035 m a 0,050 m ; Afastamento à parede: ≥0,035 m .</td><td>&quot;Os corrimãos e as barras de apoio devem ter um diâmetro ou largura das superfícies de preensão compreendido entre 0,035 m e 0,05 m...&quot;</td><td>Instalar corrimãos contínuos em escadas e rampas comuns a 0,90 m de altura, com secção de pega entre 3,5 cm e 5,0 cm e afastamento de 3,5 cm da parede .</td><td>26/10/2026</td></tr><tr><th scope="row">5. Acesso vertical (elevador, rampa ou plataforma)</th><td>DL n.º 163/2006, Anexo, Secção 3.2.2, n.º 1  e Secção 2.5.1</td><td>Edifício de 2 pisos: Obrigatória a previsão no projeto de espaço/condições para instalação a posteriori de meios mecânicos (plataforma elevatória de escada) (Secção 3.2.2, n.º 1) . Rampas: Inclinação ≤6% (desnível ≤0,60 m) ou ≤8% (desnível ≤0,40 m) .</td><td>&quot;deve ser prevista no projecto a possibilidade de todos os pisos serem servidos por meios mecânicos de comunicação vertical instalados a posteriori, nomeadamente: 1) Plataformas elevatórias de escada... no caso de edifícios com dois pisos;&quot;</td><td>Reservar na caixa de escadas e circulações comuns a área e infraestrutura elétrica necessárias para a futura montagem de plataforma elevatória ou meio mecânico vertical .</td><td>26/10/2026</td></tr><tr><th scope="row">6. Instalações sanitárias adaptadas</th><td>DL n.º 163/2006, Anexo, Secção 3.3.4 , Secção 2.9.4, n.º 1  e Secção 2.9.19</td><td>Mínimo: 1 I.S. acessível por fogo ; Rotação interior: Rotação de 360∘ (∅1,50 m livre de abertura de porta) ; Assento da sanita: Altura de 0,45 m±0,01 m ; Base de duche alternativa: Mínimo 0,80 m×0,80 m ; Paredes: Preparadas para fixação de barras de apoio .</td><td>&quot;Em cada habitação deve existir pelo menos uma instalação sanitária (...) A disposição dos aparelhos sanitários e as características das paredes devem permitir a colocação de barras de apoio...&quot;</td><td>Dimensionar pelo menos uma casa de banho adaptável por habitação, garantindo círculo de manobra livre de 1,50 m, paredes reforçadas e porta de correr ou a abrir para fora .</td><td>26/10/2026</td></tr><tr><th scope="row">7. Lugares de estacionamento reservados</th><td>DL n.º 163/2006, Anexo, Secção 3.2.6, n.º 1 a 3  e Secção 2.8.2</td><td>Lotação &lt;13 lugares: Isento (Secção 3.2.6, n.º 2) ; Lotação 13 a 49 lugares: Mínimo de 1 lugar reservado supletivo em espaço comum (Secção 3.2.6, n.º 1/3) ; Dimensões do lugar: Largura ≥2,50 m + faixa lateral ≥1,00 m; Comprimento ≥5,00 m (Secção 2.8.2) .</td><td>&quot;Podem não existir lugares de estacionamento reservados para pessoas com mobilidade condicionada em espaços de estacionamento com uma lotação inferior a 13 lugares;&quot;</td><td>Se o parque do edifício tiver 13 ou mais lugares, prever 1 lugar reservado com largura útil total de 3,50 m (2,50 m+1,00 m) por 5,00 m de comprimento em área comum .</td><td>26/10/2026</td></tr><tr><th scope="row">8. Exceções aplicáveis e condições em que podem ser invocadas</th><td>DL n.º 163/2006, Artigo 3.º, n.º 1  e Artigo 10.º, n.º 1, 2, 5</td><td>Edifícios existentes (Art. 10.º): Regime de exceção por inviabilidade técnica desproporcionada, custos excessivos ou património histórico . Edifícios novos (Art. 3.º, n.º 1): Cumprimento obrigatório e integral, sob pena de indeferimento liminar .</td><td>&quot;o cumprimento das normas técnicas de acessibilidade (...) não é exigível quando as obras necessárias à sua execução sejam desproporcionadamente difíceis, requeiram a aplicação de meios económico-financeiros desproporcionados...&quot;</td><td>Em edifícios de habitação novos, a aplicação das normas técnicas de acessibilidade do DL n.º 163/2006 é imperativa, não sendo invocáveis as isenções do Artigo 10.º .</td><td>26/10/2026</td></tr></tbody></table></div><details class="legal-sources"><summary>Fontes e versões utilizadas</summary><p><strong>Regime da Acessibilidade aos Edifícios e Estabelecimentos que Recebem Público, Via Pública e Edifícios Habitacionais</strong>: Decreto-Lei n.º 163/2006, de 8 de agosto, na sua redação em vigor .</p><p><strong>Data de Consulta</strong>: 26 de outubro de 2026.</p><p>O ficheiro MD não inclui uma lista numerada de fontes; mantém as referências ao diploma e ao anexo na tabela.</p></details></section><section class="legal-section" id="ex03-5" aria-labelledby="ex03-title-5"><p class="label">Quadro 05 · 7 requisitos</p><h3 id="ex03-title-5">SCE</h3><p class="legal-subtitle">Desempenho energético e certificação</p><div class="legal-scroll" tabindex="0" role="region" aria-label="Quadro SCE — deslocar horizontalmente"><table class="legal-table"><caption>Desempenho energético e certificação</caption><thead><tr><th scope="col">Item</th><th scope="col">Exigência (Diploma + Artigo/Secção)</th><th scope="col">Valor ou Critério (SI)</th><th scope="col">Citação Literal (máx. 30 palavras)</th><th scope="col">Condição a Respeitar no Projeto</th><th scope="col">Data de Consulta</th></tr></thead><tbody><tr><th scope="row">1. Âmbito da operação e requisitos aplicáveis</th><td>DL n.º 101-D/2020, Artigo 3.º, alínea i)<a class="legal-ref" href="#ex03-ref-5-1">[1]</a> e Artigo 6.º, n.º 1<a class="legal-ref" href="#ex03-ref-5-2">[2]</a>; Manual SCE, Secção 3.2.1<a class="legal-ref" href="#ex03-ref-5-3">[3]</a></td><td>Edifício Novo: Entrada do projeto de arquitetura posterior a 1 de julho de 2021<a class="legal-ref" href="#ex03-ref-5-3">[3]</a>. Enquadrado obrigatoriamente como Edifício com Necessidades Quase Nulas de Energia (NZEB)<a class="legal-ref" href="#ex03-ref-5-2">[2]</a>.</td><td>&quot;«Edifício novo», o edifício cujo primeiro processo de licenciamento ou autorização de edificação tenha data de entrada do projeto de arquitetura junto das entidades competentes posterior à data de entrada em vigor...&quot;<a class="legal-ref" href="#ex03-ref-5-1">[1]</a></td><td>Exigência legal: O projeto deve cumprir cumulativamente os requisitos de conforto térmico, desempenho energético, envolvente, sistemas técnicos e infraestruturas de eletromobilidade<a class="legal-ref" href="#ex03-ref-5-4">[4]</a><a class="legal-ref" href="#ex03-ref-5-5">[5]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">2. Requisitos de desempenho energético</th><td>DL n.º 101-D/2020, Artigo 6.º, n.º 1 e 9<a class="legal-ref" href="#ex03-ref-5-2">[2]</a><a class="legal-ref" href="#ex03-ref-5-6">[6]</a>; Manual SCE, Secção 16.1<a class="legal-ref" href="#ex03-ref-5-7">[7]</a> e 17.1<a class="legal-ref" href="#ex03-ref-5-8">[8]</a></td><td>Nível NZEB: Rácio de classe energética RNt​=Ntc​/Nt​≤1,00<a class="legal-ref" href="#ex03-ref-5-8">[8]</a><a class="legal-ref" href="#ex03-ref-5-9">[9]</a> (correspondente a classe energética A+, A ou B)<a class="legal-ref" href="#ex03-ref-5-9">[9]</a>.</td><td>&quot;Os edifícios novos devem ser edifícios com necessidades quase nulas de energia.&quot;<a class="legal-ref" href="#ex03-ref-5-2">[2]</a></td><td>Exigência legal: O indicador de consumo anual de energia primária prevista (Ntc​) não pode ultrapassar o valor do edifício de referência (Nt​)<a class="legal-ref" href="#ex03-ref-5-8">[8]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">3. Condições de envolvente (transmitâncias, pontes térmicas, vãos, fatores solares)</th><td>DL n.º 101-D/2020, Artigo 6.º, n.º 4, al. a)<a class="legal-ref" href="#ex03-ref-5-4">[4]</a> e n.º 10, al. a) e b)<a class="legal-ref" href="#ex03-ref-5-5">[5]</a>; Manual SCE, Capítulos 7 e 8<a class="legal-ref" href="#ex03-ref-5-10">[10]</a><a class="legal-ref" href="#ex03-ref-5-11">[11]</a></td><td>Transmitância térmica U em paredes, coberturas e pavimentos [W/(m2⋅ºC)]<a class="legal-ref" href="#ex03-ref-5-12">[12]</a>; Pontes térmicas lineares (ψ) [W/(m⋅ºC)]<a class="legal-ref" href="#ex03-ref-5-13">[13]</a> (ou majoração de 5% em Nic​)<a class="legal-ref" href="#ex03-ref-5-14">[14]</a>; Vãos envidraçados: Uw​ / UwDN​ [W/(m2⋅ºC)]<a class="legal-ref" href="#ex03-ref-5-11">[11]</a> e fator solar gtot​ / gv​<a class="legal-ref" href="#ex03-ref-5-11">[11]</a>.</td><td>&quot;Requisitos mínimos de desempenho energético relativos à envolvente dos edifícios, que visam, em particular, minimizar a ocorrência de patologias e limitar as necessidades de energia...&quot;<a class="legal-ref" href="#ex03-ref-5-4">[4]</a></td><td>Exigência legal: Aplicação de isolamento térmico contínuo na envolvente e caixilharias de alto desempenho com dispositivos de proteção solar para mitigar o risco de sobreaquecimento<a class="legal-ref" href="#ex03-ref-5-14">[14]</a><a class="legal-ref" href="#ex03-ref-5-15">[15]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">4. Condições de ventilação e qualidade do ar interior</th><td>DL n.º 101-D/2020, Artigo 6.º, n.º 4<a class="legal-ref" href="#ex03-ref-5-4">[4]</a> e Artigo 16.º, n.º 1<a class="legal-ref" href="#ex03-ref-5-16">[16]</a>; Manual SCE, Secção 9.2.1<a class="legal-ref" href="#ex03-ref-5-17">[17]</a><a class="legal-ref" href="#ex03-ref-5-18">[18]</a></td><td>Taxa de renovação de ar horária mínima (Rph​): ≥0,5 h−1 (renovações por hora)<a class="legal-ref" href="#ex03-ref-5-17">[17]</a> ou em conformidade com as normas da série NP 1037<a class="legal-ref" href="#ex03-ref-5-17">[17]</a>.</td><td>&quot;os edifícios de habitação novos, sujeitos a grande renovação, ou cujo sistema de ventilação foi renovado, devem apresentar uma taxa de renovação de ar horária (Rph) igual ou superior a 0,5...&quot;<a class="legal-ref" href="#ex03-ref-5-17">[17]</a></td><td>Exigência legal: Dimensionar o sistema de ventilação (natural, mecânico ou misto) para garantir renovação de ar de 0,5 Rph em todos os fogos sem provocar perdas térmicas excessivas<a class="legal-ref" href="#ex03-ref-5-17">[17]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">5. Exigências sobre sistemas técnicos (climatização, ventilação, águas quentes)</th><td>DL n.º 101-D/2020, Artigo 6.º, n.º 4, al. b)<a class="legal-ref" href="#ex03-ref-5-4">[4]</a> e Artigos 10.º/11.º<a class="legal-ref" href="#ex03-ref-5-19">[19]</a><a class="legal-ref" href="#ex03-ref-5-20">[20]</a>; Manual SCE, Capítulo 10 e Secção 16.6.1<a class="legal-ref" href="#ex03-ref-5-21">[21]</a><a class="legal-ref" href="#ex03-ref-5-22">[22]</a></td><td>Rendimentos nominais/sazonais mínimos (SCOP, SEER, ηnom​)<a class="legal-ref" href="#ex03-ref-5-23">[23]</a>. Isolamento de redes de distribuição: resistência térmica R≥0,25 (m2⋅ºC)/W<a class="legal-ref" href="#ex03-ref-5-21">[21]</a> (penalização de 0,9 na eficiência se ausente)<a class="legal-ref" href="#ex03-ref-5-21">[21]</a>.</td><td>&quot;Na ausência de isolamento térmico na rede de distribuição de água quente para aquecimento ambiente ou para preparação de AQS (...) a eficiência dos respetivos sistemas técnicos deve ser multiplicada por 0,9;&quot;<a class="legal-ref" href="#ex03-ref-5-21">[21]</a></td><td>Exigência legal: Instalação por técnico qualificado<a class="legal-ref" href="#ex03-ref-5-19">[19]</a>, isolamento térmico obrigatório das tubagens de distribuição e emissão de documentação de desempenho do sistema<a class="legal-ref" href="#ex03-ref-5-20">[20]</a>.</td><td>26/10/2026</td></tr><tr><th scope="row">6. Produção de energia renovável e restrições a combustíveis fósseis</th><td>DL n.º 101-D/2020, Artigo 6.º, n.º 9/10<a class="legal-ref" href="#ex03-ref-5-5">[5]</a><a class="legal-ref" href="#ex03-ref-5-6">[6]</a> e Artigo 34.º, n.º 8<a class="legal-ref" href="#ex03-ref-5-24">[24]</a> (redação do DL n.º 11/2025<a class="legal-ref" href="#ex03-ref-5-25">[25]</a>); Manual SCE, Secção 16.1.5<a class="legal-ref" href="#ex03-ref-5-26">[26]</a></td><td>Autoconsumo renovável: Eren​ por solar térmico, fotovoltaico ou bombas de calor (SPF&gt;2,5)<a class="legal-ref" href="#ex03-ref-5-26">[26]</a><a class="legal-ref" href="#ex03-ref-5-27">[27]</a>. Fósseis: Cessação de incentivos públicos a caldeiras autónomas a fósseis desde 01/01/2025<a class="legal-ref" href="#ex03-ref-5-24">[24]</a>.</td><td>&quot;A partir de 1 de janeiro de 2025 deixam de ser concedidos incentivos financeiros à instalação de caldeiras autónomas a combustíveis fósseis, com exceção das selecionadas para investimento antes de 2025...&quot;<a class="legal-ref" href="#ex03-ref-5-24">[24]</a></td><td>Transposto nacionalmente (DL 11/2025): Fim de subsídios a caldeiras autónomas a gás/fósseis<a class="legal-ref" href="#ex03-ref-5-24">[24]</a><a class="legal-ref" href="#ex03-ref-5-28">[28]</a>. Previsto na Diretiva (UE) 2024/1275: Meta comunitária de eliminação total do aquecimento a fósseis até 2040<a class="legal-ref" href="#ex03-ref-5-28">[28]</a>. Recomenda-se projetar com bombas de calor e/ou solar.</td><td>26/10/2026</td></tr><tr><th scope="row">7. Certificação energética (obrigação e classe aplicável)</th><td>DL n.º 101-D/2020, Artigo 18.º, n.º 1, al. a)<a class="legal-ref" href="#ex03-ref-5-29">[29]</a>, Artigo 20.º, n.º 2, al. a)/b)<a class="legal-ref" href="#ex03-ref-5-30">[30]</a> e Artigo 23.º<a class="legal-ref" href="#ex03-ref-5-31">[31]</a>; Manual SCE, Secção 17.1<a class="legal-ref" href="#ex03-ref-5-8">[8]</a></td><td>Documentos: Pré-Certificado Energético (PCE) no licenciamento<a class="legal-ref" href="#ex03-ref-5-30">[30]</a> e Certificado Energético (CE) final para licença de utilização<a class="legal-ref" href="#ex03-ref-5-30">[30]</a>. Classe exigida: A+, A ou B<a class="legal-ref" href="#ex03-ref-5-9">[9]</a>. Validade: 10 anos<a class="legal-ref" href="#ex03-ref-5-31">[31]</a>.</td><td>&quot;Pré-certificado energético, emitido (...) antes do início da construção (...) e Certificado energético, emitido (...) no final da construção ou renovação dos edifícios, ou antes da obtenção da licença...&quot;<a class="legal-ref" href="#ex03-ref-5-30">[30]</a></td><td>Exigência legal: Contratação de Perito Qualificado (PQ)<a class="legal-ref" href="#ex03-ref-5-32">[32]</a> para elaboração do PCE (instrução do pedido municipal no RJUE) e emissão de CE para cada fração em propriedade horizontal<a class="legal-ref" href="#ex03-ref-5-30">[30]</a><a class="legal-ref" href="#ex03-ref-5-33">[33]</a>.</td><td>26/10/2026</td></tr></tbody></table></div><details class="legal-sources"><summary>Fontes e versões utilizadas</summary><p><strong>Sistema de Certificação Energética de Edifícios (SCE)</strong>: Decreto-Lei n.º 101-D/2020, de 7 de dezembro<a class="legal-ref" href="#ex03-ref-5-34">[34]</a>, na sua redação atualizada pela alteração introduzida pelo <strong>Decreto-Lei n.º 11/2025, de 19 de fevereiro</strong> (transposição parcial da Diretiva (UE) 2024/1275 relativa ao desempenho energético dos edifícios)<a class="legal-ref" href="#ex03-ref-5-35">[35]</a><a class="legal-ref" href="#ex03-ref-5-36">[36]</a>.</p><p><strong>Metodologia de Cálculo Oficial</strong>: <strong>Manual SCE</strong> aprovado pela DGEG e ADENE<a class="legal-ref" href="#ex03-ref-5-37">[37]</a>.</p><p><strong>Data de Consulta</strong>: 26 de outubro de 2026.</p><ol class="legal-refs"><li id="ex03-ref-5-1" value="1">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-2" value="2">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-3" value="3">Manual SCE.pdf</li><li id="ex03-ref-5-4" value="4">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-5" value="5">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-6" value="6">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-7" value="7">Manual SCE.pdf</li><li id="ex03-ref-5-8" value="8">Manual SCE.pdf</li><li id="ex03-ref-5-9" value="9">Manual SCE.pdf</li><li id="ex03-ref-5-10" value="10">Manual SCE.pdf</li><li id="ex03-ref-5-11" value="11">Manual SCE.pdf</li><li id="ex03-ref-5-12" value="12">Manual SCE.pdf</li><li id="ex03-ref-5-13" value="13">Manual SCE.pdf</li><li id="ex03-ref-5-14" value="14">Manual SCE.pdf</li><li id="ex03-ref-5-15" value="15">Manual SCE.pdf</li><li id="ex03-ref-5-16" value="16">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-17" value="17">Manual SCE.pdf</li><li id="ex03-ref-5-18" value="18">Manual SCE.pdf</li><li id="ex03-ref-5-19" value="19">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-20" value="20">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-21" value="21">Manual SCE.pdf</li><li id="ex03-ref-5-22" value="22">Manual SCE.pdf</li><li id="ex03-ref-5-23" value="23">Manual SCE.pdf</li><li id="ex03-ref-5-24" value="24">Decreto-Lei_11-2025.pdf</li><li id="ex03-ref-5-25" value="25">Decreto-Lei_11-2025.pdf</li><li id="ex03-ref-5-26" value="26">Manual SCE.pdf</li><li id="ex03-ref-5-27" value="27">Manual SCE.pdf</li><li id="ex03-ref-5-28" value="28">Decreto-Lei_11-2025.pdf</li><li id="ex03-ref-5-29" value="29">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-30" value="30">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-31" value="31">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-32" value="32">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-33" value="33">Manual SCE.pdf</li><li id="ex03-ref-5-34" value="34">Decreto-Lei_101-D2020_Termica.pdf</li><li id="ex03-ref-5-35" value="35">Decreto-Lei_11-2025.pdf</li><li id="ex03-ref-5-36" value="36">Decreto-Lei_11-2025.pdf</li><li id="ex03-ref-5-37" value="37">Manual SCE.pdf</li></ol></details></section><section class="legal-section" id="ex03-6" aria-labelledby="ex03-title-6"><p class="label">Quadro 06 · Síntese das cinco frentes</p><h3 id="ex03-title-6">Quadro-resumo do lote</h3><p class="legal-subtitle">Itens verificados, condições imperativas, condições a confirmar e lacunas de fonte.</p><div class="legal-scroll" tabindex="0" role="region" aria-label="Quadro-resumo do lote — deslocar horizontalmente"><table class="legal-table legal-summary"><caption>Quadro-resumo do lote — síntese das cinco frentes</caption><thead><tr><th scope="col">Frente</th><th scope="col">Itens verificados</th><th scope="col">Condições imperativas</th><th scope="col">Condições condicionais / a confirmar</th><th scope="col"><mark>SEM FONTE</mark></th></tr></thead><tbody><tr><th scope="row">PDM</th><td>Categoria de solo (Solo Urbano - Espaços urbanos/urbanizáveis, PDM Sesimbra, Declaração n.º 9/2023, Artigo 8.º, n.º 2; 26/10/2026); Estacionamento mínimo (Artigo 103.º, n.º 4; 26/10/2026); Servidões e Condicionantes (Orla Costeira / POC-EO, Artigos 1.º-A, n.º 1, al. b), 145.º, 147.º; Faixas non aedificandi viárias de 12 m ao eixo de Nível 3, Artigo 12.º, n.º 3, al. b); 26/10/2026).</td><td>Respeito obrigatório pela faixa non aedificandi de 12 m ao eixo das vias confinantes (R. das Primaveras e Av. das Acácias) (Artigo 12.º, n.º 3, al. b); 26/10/2026); Aplicação cumulativa das normas do POC-EO na Orla Costeira, prevalecendo as mais restritivas (Artigo 1.º-A, n.º 1, al. b); 26/10/2026).</td><td>Afetação do uso habitacional e definição dos parâmetros para o estatuto &quot;Não Atribuída&quot; a confirmar por Pedido de Informação Prévia (PIP) ou Plano de Pormenor; Número final de lugares de estacionamento a confirmar em função do número total de fogos (1,5 lugares/fogo) (Artigo 103.º, n.º 4; 26/10/2026).</td><td>Índice de utilização, Área de Construção Máxima, Cércea/Altura máxima/N.º de pisos, Área de implantação máxima e Área impermeabilizada máxima para a subcategoria &quot;Não Atribuída&quot; (Falta Plano de Pormenor, Ficha de Especificação de Loteamento ou Regulamento de execução do PDM).</td></tr><tr><th scope="row">RJUE</th><td>Tipo de operação (Obra de construção nova, RJUE, DL n.º 555/99, Artigo 2.º, al. b); 26/10/2026); Procedimento aplicável (Licenciamento municipal, Artigo 4.º, n.º 2, al. c) e Artigo 13.º-A; 26/10/2026); Elementos instrutórios e formatos (Portaria n.º 320/2026/1, Anexos V e VI; 26/10/2026); Termos e Seguros (Artigo 10.º; Portaria n.º 320/2026/1, Anexo V; 26/10/2026); Consultas externas (CCDR LVT / APA / ICNF, Artigo 13.º-A; 26/10/2026); Prazo de decisão (150 dias para 3000 m² de construção, Artigo 23.º, n.º 1, al. b); 26/10/2026).</td><td>Sujeição imperativa a Licenciamento municipal por se localizar em área abrangida por IGT/POC fora de loteamento (RJUE, Artigo 4.º, n.º 2, al. c); 26/10/2026); Tramitação desmaterializada exclusiva com peças em PDF/A, DWG georreferenciado e ODS/XLS/XLSX (Portaria n.º 320/2026/1, Anexo VI; 26/10/2026); Apresentação dos Termos de Responsabilidade e seguros obrigatórios dos técnicos (Artigo 10.º; 26/10/2026).</td><td>Consulta prévia/parecer vinculado da APA/ICNF a articular via CCDR LVT (Artigo 13.º-A; 26/10/2026); Controlo de prazo (150 dias) sujeito a deferimento tácito e eventuais suspensões de instrução (Artigos 23.º e 93.º; 26/10/2026).</td><td>[NADA A REGISTAR — Frente integralmente coberta pelo RJUE e Portaria n.º 320/2026/1].</td></tr><tr><th scope="row">RGEU</th><td>Pé-direito livre mínimo de 2,40 m e altura entre pisos de 2,70 m (RGEU, DL n.º 38 382, Artigo 65.º; 26/10/2026); Áreas brutas mínimas dos fogos (T0=35 m² a T3=91 m²) e dimensões de compartimentos (Artigos 66.º, 67.º, 69.º; 26/10/2026); Vãos de iluminação natural ≥ 10% da área do compartimento (mínimo de 1,08 m² no tosco) (Artigos 71.º, 73.º; 26/10/2026); Ventilação transversal e exaustão (Artigos 72.º, 87.º, 109.º; 26/10/2026); Logradouros e afastamentos entre fachadas habitáveis ≥ 10 m, profundidade de logradouro ≥ 0,5× altura da fachada (mínimo 6 m) (Artigos 59.º, 60.º, 62.º, 76.º; 26/10/2026).</td><td>Pé-direito livre mínimo de 2,40 m em zonas habitáveis e 2,70 m piso a piso (Artigo 65.º; 26/10/2026); Afastamento mínimo de 10 m entre fachadas com janelas habitáveis e logradouro tardoz com profundidade mínima de 6 m (Artigos 60.º e 62.º; 26/10/2026); Vãos de iluminação ≥ 10% da área útil com afastamento a obstáculos ≥ 3 m (Artigos 71.º e 73.º; 26/10/2026).</td><td>Geometria interior e círculos de manobra das frações a confirmar em função da definição das tipologias detalhadas (T0 a T3 e superiores) (Artigos 66.º e 67.º; 26/10/2026); Organização da ventilação transversal a validar no projeto de arquitetura (Artigo 72.º; 26/10/2026).</td><td>[NADA A REGISTAR — Frente integralmente coberta pelo RGEU].</td></tr><tr><th scope="row">Acessibilidades (Decreto-Lei n.º 163/2006)</th><td>Percurso acessível da via pública ao edifício com largura ≥ 1,20 m e altura livre ≥ 2,00 m (DL n.º 163/2006, Artigo 2.º, n.º 3; Anexo, Secções 2.1.1, 3.2.1, 4.3.1, 4.5.1; 26/10/2026); Largura útil de portas de entrada ≥ 0,87 m e interiores ≥ 0,77 m (Anexo, Secções 2.2.3, 3.3.8, 4.9.1; 26/10/2026); Circulações comuns ≥ 1,20 m, corredores de habitação ≥ 1,10 m e manobra de 180°/360° (Anexo, Secções 2.3.1, 3.2.7, 3.3.1, 3.3.2, 4.4.1; 26/10/2026); Acesso vertical com reserva de espaço para meio mecânico em 2 pisos (Anexo, Secção 3.2.2, n.º 1; 26/10/2026); 1 I.S. adaptável por fogo (Anexo, Secção 3.3.4; 26/10/2026).</td><td>Cumprimento imperativo e integral das normas técnicas sem possibilidade de exceções por se tratar de edificação nova (Artigo 3.º, n.º 1; 26/10/2026); Garantia de percurso acessível contínuo da via pública aos fogos e reserva obrigatória de espaço/infraestrutura na caixa de escada de 2 pisos para instalação posterior de plataforma elevatória (Anexo, Secção 3.2.2, n.º 1; 26/10/2026); Portas com largura útil ≥ 0,87 m na entrada comum e ≥ 0,77 m nas habitações (Anexo, Secções 2.2.3 e 4.9.1; 26/10/2026).</td><td>Exigência de lugar de estacionamento reservado acessível (3,50 m × 5,00 m) em área comum a confirmar caso a lotação total do parque seja de 13 a 49 lugares (isento se &lt; 13 lugares) (Anexo, Secção 3.2.6; 26/10/2026); Layout e reforço de paredes na I.S. adaptável por fogo a confirmar no projeto de execução (Anexo, Secção 3.3.4; 26/10/2026).</td><td>[NADA A REGISTAR — Frente integralmente coberta pelo Decreto-Lei n.º 163/2006 e Anexo].</td></tr><tr><th scope="row">SCE (Decreto-Lei n.º 101-D/2020)</th><td>Âmbito de Edifício Novo NZEB (DL n.º 101-D/2020, Artigos 3.º e 6.º; Manual SCE, Secção 3.2.1; 26/10/2026); Classe energética A+, A ou B (rácio RNt ≤ 1,00) (DL n.º 101-D/2020, Artigo 6.º; Manual SCE, Secções 16.1, 17.1; 26/10/2026); Requisitos da envolvente, vãos e pontes térmicas (DL n.º 101-D/2020, Artigo 6.º; Manual SCE, Cap. 7 e 8; 26/10/2026); Ventilação Rph ≥ 0,5 h⁻¹ (DL n.º 101-D/2020, Artigos 6.º e 16.º; Manual SCE, Secção 9.2.1; 26/10/2026); Isolamento de tubagens R ≥ 0,25 (m²·ºC)/W (DL n.º 101-D/2020, Artigos 6.º, 10.º, 11.º; 26/10/2026); Cessação de incentivos a caldeiras a fósseis desde 01/01/2025 (DL n.º 11/2025, Artigo 34.º, n.º 8; 26/10/2026); Pré-Certificado Energético (PCE) e Certificado Energético (CE) (DL n.º 101-D/2020, Artigos 18.º, 20.º, 23.º; 26/10/2026).</td><td>Classificação como NZEB com exigência de rácio de consumo RNt ≤ 1,00 (Classe B ou superior) (DL n.º 101-D/2020, Artigo 6.º; 26/10/2026); Emissão obrigatória de Pré-Certificado Energético (PCE) por Perito Qualificado para instrução do licenciamento (DL n.º 101-D/2020, Artigos 18.º e 20.º; 26/10/2026); Renovação de ar Rph ≥ 0,5 h⁻¹ em todos os fogos (DL n.º 101-D/2020, Artigos 6.º e 16.º; 26/10/2026); Interdição de incentivos públicos a caldeiras autónomas a fósseis (DL n.º 11/2025, Artigo 34.º, n.º 8; 26/10/2026).</td><td>Espessura de isolamento e caixilharia a confirmar no cálculo térmico/PCE; Sistemas renováveis (solar térmico/fotovoltaico/bomba de calor) a definir em função do balanço NZEB; Acompanhamento da meta europeia de eliminação de sistemas a fósseis até 2040 prevista na Diretiva (UE) 2024/1275 (a confirmar extensão de transposição nacional futura além do DL n.º 11/2025).</td><td>[NADA A REGISTAR — Frente integralmente coberta pelo Decreto-Lei n.º 101-D/2020, Decreto-Lei n.º 11/2025 e Manual SCE].</td></tr></tbody></table></div><p class="legal-note" style="margin-top:18px">Síntese transposta do sexto ficheiro MD fornecido. As categorias e conclusões correspondem ao documento de origem; não constituem verificação independente das fontes ou da vigência legal.</p></section>
+  <section class="ai-disclosure" aria-labelledby="declaracao-ex03">
+    <div class="card">
+      <h4 id="declaracao-ex03">Declaração de autoria e de utilização de IA</h4>
+      <p>Esta secção integra um trabalho académico desenvolvido com apoio de IA. As fontes referidas nos quadros fundamentam o enquadramento apresentado. O Grupo 8 assume a responsabilidade pela leitura das fontes e pelo conteúdo publicado.</p>
+    </div>
+    <div class="back-to-top"><a href="#landing">Voltar ao topo <span aria-hidden="true">↑</span></a></div>
+  </section>
+</div>
+<div id="tab-mobiliario" role="tabpanel" aria-labelledby="mobiliario-tab" hidden>
+
+<section class="exercise-cover">
+  <img class="exercise-cover-image" src="modelos/mobiliario/secretaria-zara-home.jpg" alt="" loading="lazy">
+  <div class="exercise-cover-content">
+    <p class="label">Grupo 8</p>
+    <h2 class="hero-title">Mobiliário <span class="outline">3D</span></h2>
+  </div>
+</section>
+  <section class="mobiliario-intro">
+    <p class="sub">Neste exercício com o Claude, pedimos a modelação de uma secretária infantil da Zara Home em Revit e, em separado, uma versão 3D interativa que permitisse desmontar a gaveta com um clique.</p>
+    <div class="mobiliario-referencia">
+      <figure>
+        <img src="modelos/mobiliario/secretaria-zara-home.jpg" alt="Secretária infantil vintage em madeira castanha com gaveta frontal e pés cromados." width="2048" height="2538" loading="lazy">
+        <figcaption><a href="https://www.zarahome.com/pt/secretaria-infantil-vintage-l46673072?srch=true&amp;searchTerm=desk&amp;pelement=507789301&amp;colorId=700">Secretária Infantil Vintage · Fotografia da Zara Home</a></figcaption>
+      </figure>
+      <div>
+        <h3>Comando enviado ao Claude</h3>
+        <blockquote lang="en">could you create this https://www.zarahome.com/pt/secretaria-infantil-vintage-l46673072?srch=true&amp;searchTerm=desk&amp;pelement=507789301&amp;colorId=700 in revit, and also separately, Make an interactive 3D model of this, where the drawer deconstructs when clicked? just to test</blockquote>
+      </div>
+    </div>
+  </section>
+  <section class="mobiliario-modelo">
+    <h3>Modelo 3D interativo</h3>
+    <p class="sub">Clica na gaveta uma vez para a abrir e outra vez para a desmontar. Também podes usar os controlos do modelo para alternar entre as três posições.</p>
+    <iframe src="modelos/mobiliario/vintage-kids-desk.html" title="Modelo 3D interativo da secretária infantil vintage" loading="lazy" sandbox="allow-scripts"></iframe>
+  </section>
+
+  <section class="ai-disclosure" aria-labelledby="declaracao-mobiliario">
+    <div class="card">
+      <h4 id="declaracao-mobiliario">Declaração de autoria e de utilização de IA</h4>
+      <p>O Grupo 8 utilizou o Claude para criar o modelo 3D interativo da secretária a partir de uma referência da Zara Home. A fotografia de referência pertence à Zara Home. O grupo assume a responsabilidade pela apresentação do exercício.</p>
+    </div>
+    <div class="back-to-top"><a href="#landing">Voltar ao topo <span aria-hidden="true">↑</span></a></div>
+  </section>
+</div>
+
+<div id="tab-archicad" role="tabpanel" aria-labelledby="archicad-tab" hidden>
+
+<section class="exercise-cover">
+  <img class="exercise-cover-image" src="imagens/archicad/modelo-vista-elevada.png" alt="" loading="lazy">
+  <div class="exercise-cover-content">
+    <p class="label">Grupo 8</p>
+    <h2 class="hero-title">Modelação em <span class="outline">Archicad</span></h2>
+  </div>
+</section>
+  <section class="archicad-intro">
+    <p class="sub">Ligámos o Codex ao Archicad 30 através do ArchiBridge, com o TAPIR ativo no Archicad. O objetivo era transformar um recorte da planta urbana num modelo 3D esquemático.</p>
+  </section>
+  <section aria-labelledby="archicad-ligacao">
+    <h3 id="archicad-ligacao">Ligação e comandos iniciais</h3>
+    <p class="sub">As duas capturas mostram o pedido inicial de instalação e a confirmação de que o Codex conseguiu comunicar com o Archicad depois de o projeto ser aberto.</p>
+    <div class="archicad-grid">
+      <figure>
+        <a href="imagens/archicad/instalacao.png" aria-label="Abrir em tamanho original — Pedido inicial e instalação do ArchiBridge e do TAPIR."><img src="imagens/archicad/instalacao.png" alt="Conversa com o pedido inicial de instalação e a indicação de que seria usado o Codex." width="1582" height="1176" loading="lazy" decoding="async"></a>
+        <figcaption>Pedido inicial e instalação do ArchiBridge e do TAPIR.</figcaption>
+      </figure>
+      <figure>
+        <a href="imagens/archicad/ligacao.png" aria-label="Abrir em tamanho original — Ligação confirmada com o projeto aberto no Archicad."><img src="imagens/archicad/ligacao.png" alt="Resposta do Codex a confirmar a ligação ao Archicad 30 com o projeto aberto." width="1532" height="460" loading="lazy" decoding="async"></a>
+        <figcaption>Ligação confirmada com o projeto aberto no Archicad.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="archicad-origem">
+    <h3 id="archicad-origem">Origem</h3>
+    <p class="sub">Como só queríamos modelar uma parte do plano urbano, recortámos a planta original e simplificámos o desenho antes de o importar no Archicad. Organizámos os elementos por camadas e acrescentámos anotações e cotas para orientar o Codex. Com esta preparação, o comando de modelação funcionou à primeira tentativa.</p>
+    <div class="archicad-grid">
+      <figure>
+        <a href="imagens/archicad/planta-original.png" aria-label="Abrir em tamanho original — Planta original do plano urbano."><img src="imagens/archicad/planta-original.png" alt="Planta geral do plano urbano ao longo da frente de água." width="2048" height="964" loading="lazy" decoding="async"></a>
+        <figcaption>Planta original do plano urbano.</figcaption>
+      </figure>
+      <figure>
+        <a href="imagens/archicad/planta-simplificada.png" aria-label="Abrir em tamanho original — Recorte simplificado e organizado por camadas, importado no Archicad."><img src="imagens/archicad/planta-simplificada.png" alt="Recorte do ficheiro RAMPA3D.dwg aberto no Archicad, com elementos distinguidos por cores." width="2048" height="1096" loading="lazy" decoding="async"></a>
+        <figcaption>Recorte simplificado e organizado por camadas, importado no Archicad.</figcaption>
+      </figure>
+      <figure>
+        <a href="imagens/archicad/anotacoes-cotas.png" aria-label="Abrir em tamanho original — Detalhe da planta com anotações e cotas para orientar a modelação."><img src="imagens/archicad/anotacoes-cotas.png" alt="Ampliação da planta com cotas e indicações para a ferrovia, as zonas verdes, a via, o estacionamento, o passeio e a ciclovia." width="2048" height="1037" loading="lazy" decoding="async"></a>
+        <figcaption>Detalhe da planta com anotações e cotas para orientar a modelação.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="archicad-pavimento">
+    <h3 id="archicad-pavimento">Referência para o pavimento</h3>
+    <p class="sub">Fornecemos ao Codex esta imagem das praças junto ao museu V&amp;A Dundee como referência para a textura do pavimento. As faixas alongadas em tons claros, intercaladas com áreas verdes, orientaram o padrão aplicado no modelo.</p>
+    <div class="archicad-reference">
+      <figure>
+        <a href="imagens/archicad/referencia-pavimento.png" aria-label="Abrir em tamanho original — Imagem fornecida como referência para a textura do pavimento."><img src="imagens/archicad/referencia-pavimento.png" alt="Vista das praças junto ao V&amp;A Dundee com faixas claras no pavimento intercaladas com áreas verdes." width="1200" height="926" loading="lazy" decoding="async"></a>
+        <figcaption>Imagem fornecida como referência para a textura do pavimento.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="archicad-resultado">
+    <h3 id="archicad-resultado">Resultado</h3>
+    <p class="sub">Procurávamos um modelo 3D esquemático que servisse de base para desenvolver o projeto. Nesta primeira versão, o foco esteve na volumetria dos edifícios e na sua relação com o espaço público. Da preparação da planta à obtenção do modelo 3D, o processo levou cerca de duas horas.</p>
+    <div class="archicad-grid">
+      <figure>
+        <a href="imagens/archicad/modelo-via-praca.png" aria-label="Abrir em tamanho original — Vista da via e da praça em direção aos edifícios."><img src="imagens/archicad/modelo-via-praca.png" alt="Vista oblíqua do modelo com a via, a ciclovia, a praça e os edifícios ao fundo." width="2048" height="908" loading="lazy" decoding="async"></a>
+        <figcaption>Vista da via e da praça em direção aos edifícios.</figcaption>
+      </figure>
+      <figure>
+        <a href="imagens/archicad/modelo-frente-de-agua.png" aria-label="Abrir em tamanho original — Vista dos volumes a partir da frente de água."><img src="imagens/archicad/modelo-frente-de-agua.png" alt="Vista dos volumes e da plataforma pelo lado da água." width="2048" height="990" loading="lazy" decoding="async"></a>
+        <figcaption>Vista dos volumes a partir da frente de água.</figcaption>
+      </figure>
+      <figure>
+        <a href="imagens/archicad/modelo-nivel-da-rua.png" aria-label="Abrir em tamanho original — Perspetiva ao nível da rua."><img src="imagens/archicad/modelo-nivel-da-rua.png" alt="Perspetiva baixa ao longo da via, com estacionamento e ciclovia em primeiro plano." width="2048" height="1011" loading="lazy" decoding="async"></a>
+        <figcaption>Perspetiva ao nível da rua.</figcaption>
+      </figure>
+      <figure>
+        <a href="imagens/archicad/modelo-vista-elevada.png" aria-label="Abrir em tamanho original — Vista elevada da praça e da sua relação com os edifícios."><img src="imagens/archicad/modelo-vista-elevada.png" alt="Vista elevada que mostra a praça entre os edifícios e a via." width="2048" height="1000" loading="lazy" decoding="async"></a>
+        <figcaption>Vista elevada da praça e da sua relação com os edifícios.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ai-disclosure" aria-labelledby="declaracao-archicad">
+    <div class="card">
+      <h4 id="declaracao-archicad">Declaração de autoria e de utilização de IA</h4>
+      <p>O Grupo 8 utilizou o Codex ligado ao Archicad 30 através do ArchiBridge e do TAPIR para obter um modelo volumétrico esquemático. O grupo preparou a planta, as camadas, as anotações e as cotas, forneceu a referência do pavimento e assume a responsabilidade pelo trabalho apresentado.</p>
+    </div>
+    <div class="back-to-top"><a href="#landing">Voltar ao topo <span aria-hidden="true">↑</span></a></div>
+  </section>
+</div>
+<script>
+let n=0; const num=document.getElementById('loadNum'), bar=document.getElementById('loadBar');
+const iv=setInterval(()=>{ n+=Math.random()*14; if(n>=100){n=100;clearInterval(iv); setTimeout(()=>{document.getElementById('loader').classList.add('done'); document.querySelectorAll('#hero .reveal span').forEach((s,i)=>{gsap.to(s,{y:0,duration:1.1,delay:.15+i*.12,ease:'power4.out'})});},350);} num.textContent=Math.floor(n); bar.style.width=n+'%'; },120);
+gsap.registerPlugin(ScrollTrigger);
+const prog=document.getElementById('progress');
+ScrollTrigger.create({start:0,end:'max',onUpdate:s=>prog.style.width=(s.progress*100)+'%'});
+gsap.to('#heroBg img',{yPercent:18,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+gsap.to('#heroInner',{y:-60,opacity:.25,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+document.querySelectorAll('h2.display,.card,.q,.meter,.rule,.stat,.work-row').forEach(el=>{
+  gsap.from(el,{y:32,opacity:0,duration:.85,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});
+});
+document.querySelectorAll('.bar i').forEach(b=>{
+  ScrollTrigger.create({trigger:b,start:'top 90%',once:true,onEnter:()=>gsap.to(b,{width:b.dataset.w+'%',duration:1.2,ease:'power3.out'})});
+});
+document.querySelectorAll('.countUp').forEach(c=>{
+  const to=parseFloat(c.dataset.to), dec=parseInt(c.dataset.dec||0);
+  ScrollTrigger.create({trigger:c,start:'top 90%',once:true,onEnter:()=>{
+    const o={v:0}; gsap.to(o,{v:to,duration:1.5,ease:'power2.out',onUpdate:()=>{c.textContent=o.v.toLocaleString('pt-PT',{minimumFractionDigits:dec,maximumFractionDigits:dec})}});
+  }});
+});
+const track=document.getElementById('htrack');
+if(track){ const getX=()=>track.scrollWidth-window.innerWidth+80;
+  gsap.to(track,{x:()=>-getX(),ease:'none',scrollTrigger:{trigger:'#hwrap',start:'top top',end:()=>'+='+(getX()),pin:true,scrub:1,invalidateOnRefresh:true}});
+}
+const dots=[...document.querySelectorAll('#dots a')];
+['#hero','#conceito','#p1','#p2','#p3','#p4','#p5','#p6'].forEach((s,i)=>{ ScrollTrigger.create({trigger:s,start:'top center',end:'bottom center',onToggle:self=>{ if(self.isActive){dots.forEach(d=>d.classList.remove('active')); if(dots[i])dots[i].classList.add('active');}}});});
+document.querySelectorAll('.work-row').forEach(r=>r.addEventListener('click',()=>document.querySelector(r.dataset.goto).scrollIntoView({behavior:'smooth'})));
+const ov=document.getElementById('overlay');
+document.getElementById('menuBtn').onclick=()=>ov.classList.add('open');
+document.getElementById('overlayClose').onclick=()=>ov.classList.remove('open');
+ov.querySelectorAll('a').forEach(a=>a.onclick=()=>ov.classList.remove('open'));
+const cur=document.getElementById('cursor');
+window.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';});
+document.querySelectorAll('.work-row,#overlay a.big,#paletaTrigger').forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('big'));el.addEventListener('mouseleave',()=>cur.classList.remove('big'));});
+// paleta interativa
+const palModal=document.getElementById('paletaModal'), palTrigger=document.getElementById('paletaTrigger');
+function openPaleta(){palModal.classList.add('open');palModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closePaleta(){palModal.classList.remove('open');palModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+palTrigger.addEventListener('click',openPaleta);
+palTrigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPaleta();}});
+document.getElementById('paletaClose').addEventListener('click',closePaleta);
+palModal.addEventListener('click',e=>{if(e.target===palModal)closePaleta();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePaleta();}});
+palModal.querySelectorAll('.cor-head').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('open')));
+// Menu P1–P6, índice e indicadores visíveis apenas em ex01
+const tabBtns=[...document.querySelectorAll('.tab-btn')];
+const tabEx01=document.getElementById('tab-ex01');
+const navEl=document.querySelector('nav'), dotsEl=document.getElementById('dots'), landingEl=document.getElementById('landing');
+function updateChrome(){
+  const isEx01=!tabEx01.hidden;
+  const pastLanding=window.scrollY>(landingEl?landingEl.offsetHeight-120:400);
+  const show=isEx01&&pastLanding;
+  navEl.classList.toggle('ex01-visible',show);
+  dotsEl.classList.toggle('ex01-visible',show);
+}
+function showTab(name){
+  tabBtns.forEach(button=>{
+    const key=button.dataset.tab;
+    document.getElementById('tab-'+key).hidden=key!==name;
+  });
+  tabBtns.forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
+  if(window.ScrollTrigger) ScrollTrigger.refresh();
+  updateChrome();
+  document.getElementById('tab-'+name).scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(updateChrome,600);
+}
+tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+window.addEventListener('scroll',updateChrome,{passive:true});
+updateChrome();
+// se navegar para #p1..#p6 vindo do nav/overlay, garante ex01 visível
+document.querySelectorAll('nav .links a, #overlay a.big, .work-row, #dots a').forEach(a=>{
+  a.addEventListener('click',()=>{ if(tabEx01.hidden) showTab('ex01'); });
+});
+</script>
+
+<script>
+(() => {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!('IntersectionObserver' in window)) return;
+
+  const panels = [...document.querySelectorAll('#tab-ex02,#tab-ex03,#tab-mobiliario,#tab-archicad')];
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => {
+      if (!isIntersecting || reducedMotion.matches) return;
+      revealObserver.unobserve(target);
+      if (target.contains(document.activeElement)) return;
+      target.animate(
+        [{opacity: 0.25, transform: 'translateY(30px)'}, {opacity: 1, transform: 'translateY(0)'}],
+        {duration: 740, easing: 'cubic-bezier(.22,1,.36,1)'}
+      );
+    });
+  }, {rootMargin: '0px 0px -9% 0px'});
+
+  panels.forEach(panel => {
+    panel.querySelectorAll('.exercise-cover-content, section > h2, section > h3, figure, .ai-disclosure .card')
+      .forEach(element => revealObserver.observe(element));
+  });
+
+  let nextFrame = 0;
+  function updateCovers() {
+    nextFrame = 0;
+    for (const panel of panels) {
+      if (panel.hidden) continue;
+      const cover = panel.querySelector('.exercise-cover');
+      const bounds = cover.getBoundingClientRect();
+      const distance = Math.min(Math.max(0, -bounds.top), bounds.height);
+      cover.style.setProperty('--cover-offset', reducedMotion.matches ? '0px' : (distance * 0.05) + 'px');
+    }
+  }
+
+  function scheduleCoverUpdate() {
+    if (!nextFrame) nextFrame = requestAnimationFrame(updateCovers);
+  }
+  window.addEventListener('scroll', scheduleCoverUpdate, {passive: true});
+  window.addEventListener('resize', scheduleCoverUpdate);
+  document.querySelectorAll('.tab-btn').forEach(button => button.addEventListener('click', scheduleCoverUpdate));
+  reducedMotion.addEventListener('change', scheduleCoverUpdate);
+})();
+</script>
+</body>
+</html>
